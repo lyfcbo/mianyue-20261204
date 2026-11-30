@@ -49,27 +49,28 @@
       background-color: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(2rem + env(safe-area-inset-bottom));
       transition: background-color 0.2s ease, color 0.2s ease;
     }
-    .bottom-nav {
-      padding-bottom: env(safe-area-inset-bottom);
+    /* Accordion details styling */
+    details > summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
     }
-    .tab-panel {
+    details > summary::-webkit-details-marker {
       display: none;
     }
-    .tab-panel.active {
-      display: block;
-      animation: fadeIn 0.18s ease-out;
+    details[open] > summary .chev {
+      transform: rotate(180deg);
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    .chev {
+      transition: transform 0.2s ease;
     }
     dialog:modal {
       overscroll-behavior: contain;
-      max-width: min(94vw, 32rem);
-      max-height: 90dvh;
+      max-width: min(96vw, 38rem);
+      max-height: 92dvh;
       margin: auto;
       border: none;
       padding: 0;
@@ -78,7 +79,7 @@
     dialog::backdrop {
       overflow: hidden;
       overscroll-behavior: contain;
-      background: rgba(17, 24, 39, 0.85);
+      background: rgba(17, 24, 39, 0.88);
       backdrop-filter: blur(4px);
     }
     .check-item input:checked + span {
@@ -112,21 +113,25 @@
         </div>
 
         <!-- Header Weather Pill -->
-        <button type="button" onclick="switchTab('tab-3')" class="shrink-0 text-right bg-white/15 hover:bg-white/25 active:scale-95 transition rounded-xl px-2.5 py-1">
+        <button type="button" onclick="openWeatherSection()" class="shrink-0 text-right bg-white/15 hover:bg-white/25 active:scale-95 transition rounded-xl px-2.5 py-1">
           <div id="header-weather-temp" class="text-xs font-bold leading-tight">8°–16°C</div>
           <div id="header-weather-sub" class="text-[10px] text-[#DAD7CD] leading-tight">基準值</div>
         </button>
       </div>
 
-      <!-- Top Action Bar: Dark Mode + Copy LINE Reminder -->
-      <div class="mt-2 flex items-center gap-2">
+      <!-- Top Action Bar: Expand/Collapse All + Dark Mode + Copy LINE -->
+      <div class="mt-2 grid grid-cols-3 gap-1.5">
+        <button type="button" id="toggle-all-btn" onclick="toggleAllAccordions()"
+                class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 active:scale-95 transition text-[11px] font-bold">
+          <span id="toggle-all-label">📂 全部展開</span>
+        </button>
         <button type="button" id="dark-mode-btn" onclick="toggleDarkMode()"
-                class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-[11px] font-bold">
-          <span id="dark-mode-label">🌙 省電深色模式</span>
+                class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-[11px] font-bold">
+          <span id="dark-mode-label">🌙 省電深色</span>
         </button>
         <button type="button" id="copy-line-btn" onclick="copyLineReminder()"
-                class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#A3B18A]/30 hover:bg-[#A3B18A]/45 active:scale-95 transition text-[11px] font-bold border border-white/20">
-          <span id="copy-line-label">📋 複製 LINE 群組提醒</span>
+                class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl bg-[#A3B18A]/30 hover:bg-[#A3B18A]/45 active:scale-95 transition text-[11px] font-bold border border-white/20">
+          <span id="copy-line-label">📋 複製提醒</span>
         </button>
       </div>
 
@@ -143,659 +148,558 @@
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-xl mx-auto px-3.5 pt-4 space-y-4">
+  <!-- Main Accordion Directory -->
+  <main class="max-w-xl mx-auto px-3.5 pt-3.5 space-y-2.5">
 
-    <!-- ==================== 分頁 1：交通集合 ==================== -->
-    <section id="tab-1" class="tab-panel active space-y-4">
-
-      <!-- 卡片 1：兩車分流集合與一日時間軸 -->
-      <article class="bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] p-4 space-y-4">
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-xl bg-[#588157]/15 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A] flex items-center justify-center text-lg">🚗</span>
-          <div>
-            <h2 class="text-base font-bold text-gray-900 dark:text-gray-100">卡片 1｜兩車分流集合與一日時間軸</h2>
-            <p class="text-xs text-gray-500 dark:text-gray-400">08:30 阿里山國家森林遊樂區入口會合</p>
-          </div>
-        </div>
-
-        <!-- Two Cars -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div class="rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] p-3">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-sm font-bold text-[#3A5A40] dark:text-[#A3B18A]">台南車</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#3A5A40] text-white">05:50 出發（最晚 06:00）</span>
-            </div>
-            <p class="text-xs font-bold text-gray-900 dark:text-gray-100 mt-1.5">成員：FENG、JUNG、隊長</p>
-            <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">國3 接台18線，車程約 2.5～3 小時</p>
-          </div>
-
-          <div class="rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] p-3">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-sm font-bold text-[#588157] dark:text-[#A3B18A]">嘉義車</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#588157] text-white">06:30 出發</span>
-            </div>
-            <p class="text-xs font-bold text-gray-900 dark:text-gray-100 mt-1.5">成員：書、臻、羽</p>
-            <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">嘉義市區走台18線，車程約 1.5～2 小時</p>
-          </div>
-        </div>
-
-        <!-- Common Meeting Point -->
-        <div class="rounded-xl bg-[#3A5A40]/8 dark:bg-[#3A5A40]/25 border border-[#3A5A40]/25 dark:border-[#588157]/40 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div>
-            <div class="text-xs font-bold text-[#3A5A40] dark:text-[#A3B18A]">📍 共同集合點｜08:30 準時會合</div>
-            <div class="text-sm font-bold text-gray-900 dark:text-gray-100 mt-0.5">阿里山國家森林遊樂區入口（遊客中心旁停車場）</div>
-          </div>
-          <a href="https://www.google.com/maps/search/?api=1&query=阿里山國家森林遊樂區遊客中心" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3A5A40] text-white text-xs font-bold shadow-sm hover:bg-[#2F4834] active:scale-95 transition shrink-0">
-            <span>Google Maps 導航</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-
-        <!-- Timeline -->
-        <div>
-          <h3 class="text-sm font-bold text-gray-900 dark:text-gray-100 mb-3">一日行程預估時間軸</h3>
-          <ol class="relative border-l-2 border-[#A3B18A] ml-2.5 space-y-3.5">
-            <li class="pl-4 relative">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#3A5A40] ring-4 ring-white dark:ring-[#1B2621] absolute -left-[6px] top-1.5"></span>
-              <div class="text-xs font-extrabold text-[#3A5A40] dark:text-[#A3B18A]">08:30</div>
-              <div class="text-sm font-semibold text-gray-900 dark:text-gray-100">集合＆7-11 阿里山神木門市買當日午餐（飯糰/麵包）、核銷門票</div>
-            </li>
-            <li class="pl-4 relative">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#588157] ring-4 ring-white dark:ring-[#1B2621] absolute -left-[6px] top-1.5"></span>
-              <div class="text-xs font-extrabold text-[#588157] dark:text-[#A3B18A]">08:45</div>
-              <div class="text-sm font-semibold text-gray-900 dark:text-gray-100">搭電動遊園車至「沼平車站」起登（務必先上沖水廁所）</div>
-            </li>
-            <li class="pl-4 relative">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-600 ring-4 ring-white dark:ring-[#1B2621] absolute -left-[6px] top-1.5"></span>
-              <div class="text-xs font-extrabold text-amber-700 dark:text-amber-400">10:00</div>
-              <div class="text-sm font-semibold text-gray-900 dark:text-gray-100">通過一號明隧道大崩壁（戴止滑工作手套拉繩）</div>
-            </li>
-            <li class="pl-4 relative">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#3A5A40] ring-4 ring-white dark:ring-[#1B2621] absolute -left-[6px] top-1.5"></span>
-              <div class="text-xs font-extrabold text-[#3A5A40] dark:text-[#A3B18A]">12:00</div>
-              <div class="text-sm font-semibold text-gray-900 dark:text-gray-100">抵達「石猴車站」午餐休息（單程 9.2K，去程約 3.5–4 小時）</div>
-            </li>
-            <li class="pl-4 relative">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#588157] ring-4 ring-white dark:ring-[#1B2621] absolute -left-[6px] top-1.5"></span>
-              <div class="text-xs font-extrabold text-[#588157] dark:text-[#A3B18A]">13:00</div>
-              <div class="text-sm font-semibold text-gray-900 dark:text-gray-100">原路折返</div>
-            </li>
-            <li class="pl-4 relative">
-              <span class="w-3 h-3 rounded-full bg-red-600 ring-4 ring-white dark:ring-[#1B2621] absolute -left-[7px] top-2"></span>
-              <div class="rounded-xl bg-red-50 dark:bg-red-950/50 border-2 border-red-500 p-2.5">
-                <div class="text-xs font-extrabold text-red-700 dark:text-red-300">13:30 強制折返關門時間</div>
-                <div class="text-xs font-bold text-red-900 dark:text-red-200 mt-0.5">無論走到哪裡，13:30 必折返以確保天黑前走完無護欄鐵橋！</div>
-              </div>
-            </li>
-            <li class="pl-4 relative">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#3A5A40] ring-4 ring-white dark:ring-[#1B2621] absolute -left-[6px] top-1.5"></span>
-              <div class="text-xs font-extrabold text-[#3A5A40] dark:text-[#A3B18A]">16:30</div>
-              <div class="text-sm font-semibold text-gray-900 dark:text-gray-100">返抵沼平車站搭車回遊客中心（恢復訊號時群組報平安）</div>
-            </li>
-            <li class="pl-4 relative">
-              <span class="w-2.5 h-2.5 rounded-full bg-gray-600 ring-4 ring-white dark:ring-[#1B2621] absolute -left-[6px] top-1.5"></span>
-              <div class="text-xs font-extrabold text-gray-700 dark:text-gray-300">17:00</div>
-              <div class="text-sm font-semibold text-gray-900 dark:text-gray-100">驅車下山前往嘉義市區慶功</div>
-            </li>
-          </ol>
-        </div>
-      </article>
-
-      <!-- 卡片 2：園區接駁時刻表、電子購票＆本機離線保險箱 -->
-      <article class="bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] p-4 space-y-4">
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-xl bg-[#3A5A40]/10 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A] flex items-center justify-center text-lg">🚂</span>
-          <div>
-            <h2 class="text-base font-bold text-gray-900 dark:text-gray-100">卡片 2｜園區接駁時刻表、購票＆離線保險箱</h2>
-            <p class="text-xs text-gray-500 dark:text-gray-400">已離線寫死時刻表，無網路也能直接查閱</p>
-          </div>
-        </div>
-
-        <!-- Electric Shuttle -->
-        <div class="rounded-xl bg-[#3A5A40]/8 dark:bg-[#3A5A40]/25 border border-[#3A5A40]/25 dark:border-[#588157]/40 p-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-[#3A5A40] dark:text-[#A3B18A]">【最推薦】阿里山電動遊園車（沼平線）</h3>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#3A5A40] text-white">機動發車</span>
-          </div>
-          <ul class="mt-2 space-y-1 text-xs text-gray-800 dark:text-gray-200">
-            <li>• <span class="font-semibold">營運時間：</span>08:00 – 17:00（客滿或機動發車，車程約 6 分鐘，完美銜接 08:45 起登）</li>
-            <li>• <span class="font-semibold">票價：</span>全票單程 $70 / <span class="font-bold text-[#3A5A40] dark:text-[#A3B18A]">來回 $120</span></li>
-          </ul>
-        </div>
-
-        <!-- Forest Railway Timetable -->
-        <div class="rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-gray-900 dark:text-gray-100">阿里山林業鐵路（沼平線小火車）</h3>
-            <span class="text-xs font-semibold text-gray-600 dark:text-gray-400">車程約 6 分｜全票 $100</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div class="bg-white dark:bg-[#1B2621] rounded-lg p-2.5 border border-gray-200 dark:border-[#2F4238]">
-              <div class="text-xs font-bold text-[#3A5A40] dark:text-[#A3B18A]">去程（阿里山站 → 沼平站）</div>
-              <div class="mt-1.5 flex flex-wrap gap-1.5">
-                <span class="px-2 py-0.5 rounded bg-[#3A5A40]/10 dark:bg-[#3A5A40]/40 text-[#3A5A40] dark:text-[#DAD7CD] text-xs font-bold">首班 09:00</span>
-                <span class="px-2 py-0.5 rounded bg-[#3A5A40]/10 dark:bg-[#3A5A40]/40 text-[#3A5A40] dark:text-[#DAD7CD] text-xs font-bold">第二班 09:30</span>
-              </div>
-            </div>
-            <div class="bg-white dark:bg-[#1B2621] rounded-lg p-2.5 border border-gray-200 dark:border-[#2F4238]">
-              <div class="text-xs font-bold text-[#588157] dark:text-[#A3B18A]">回程（沼平站 → 阿里山站）</div>
-              <div class="mt-1.5 flex flex-wrap gap-1.5">
-                <span class="px-2 py-0.5 rounded bg-gray-100 dark:bg-[#26352E] text-gray-800 dark:text-gray-200 text-xs font-bold">13:26</span>
-                <span class="px-2 py-0.5 rounded bg-gray-100 dark:bg-[#26352E] text-gray-800 dark:text-gray-200 text-xs font-bold">13:56</span>
-                <span class="px-2 py-0.5 rounded bg-gray-100 dark:bg-[#26352E] text-gray-800 dark:text-gray-200 text-xs font-bold">14:26</span>
-                <span class="px-2 py-0.5 rounded bg-gray-100 dark:bg-[#26352E] text-gray-800 dark:text-gray-200 text-xs font-bold">15:06</span>
-                <span class="px-2 py-0.5 rounded bg-gray-100 dark:bg-[#26352E] text-gray-800 dark:text-gray-200 text-xs font-bold">15:36</span>
-                <span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-xs font-bold">末班 16:00</span>
-              </div>
-            </div>
-          </div>
-          <a href="https://afrch.forest.gov.tw/0000300" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center gap-1 text-xs font-semibold text-[#3A5A40] dark:text-[#A3B18A] underline underline-offset-2">
-            林鐵沼平線官方時刻表 ↗
-          </a>
-        </div>
-
-        <!-- E-Ticket Discount & Links -->
-        <div class="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-3.5 space-y-2.5">
-          <h3 class="text-sm font-bold text-amber-900 dark:text-amber-200">🎫 電子門票優惠與購票連結</h3>
-          <p class="text-xs leading-relaxed text-amber-950 dark:text-amber-100">
-            本國籍憑證購買電子全票 <span class="font-extrabold">$200</span>（現場 $300），<span class="font-extrabold underline">且憑電子門票 QR Code 享「小型車免費停車（省 $100）」</span>！
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
-            <a href="https://forestpass.welcometw.com/tour/ajkE" target="_blank" rel="noopener noreferrer"
-               class="flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-[#3A5A40] text-white text-xs font-bold hover:bg-[#2F4834] active:scale-95 transition text-center">
-              門票＋遊園車套票 ↗
-            </a>
-            <a href="https://forestpass.welcometw.com/tour/r2aQ?lang=zh_TW" target="_blank" rel="noopener noreferrer"
-               class="flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-white dark:bg-[#1B2621] border border-[#3A5A40] dark:border-[#A3B18A] text-[#3A5A40] dark:text-[#A3B18A] text-xs font-bold hover:bg-[#F4F6F3] active:scale-95 transition text-center">
-              單買門票贈免費停車 ↗
-            </a>
-          </div>
-        </div>
-
-        <!-- Upgraded Local QR Code & Permit Offline Vault -->
-        <div class="rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border-2 border-dashed border-[#A3B18A] dark:border-[#588157] p-3.5 space-y-3">
-          <div>
+    <!-- ==================== 主區塊 1：天氣預報與動態穿搭建議 ==================== -->
+    <details id="sec-weather" class="lvl1 bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+      <summary class="flex items-center justify-between gap-2 px-4 py-3.5 font-bold text-sm sm:text-base text-gray-900 dark:text-gray-100 hover:bg-[#F4F6F3]/60 dark:hover:bg-white/5 transition">
+        <span class="truncate">🌤️ 天氣預報與動態穿搭建議</span>
+        <span class="flex items-center gap-2 shrink-0">
+          <span id="sec-weather-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#3A5A40]/10 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A]">8°–16°C</span>
+          <span class="chev text-gray-400 text-lg leading-none">⌄</span>
+        </span>
+      </summary>
+      <div class="px-3 pb-3 pt-1 space-y-2 border-t border-gray-100 dark:border-[#2F4238]">
+        <!-- 子項 1 -->
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>🌡️ 12/4 阿里山即時／離線氣象數據</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-1 space-y-2.5 border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-gray-900 dark:text-gray-100">🔐 本機入園證＆票券離線保險箱</h3>
-              <span id="qr-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#3A5A40]/15 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A]">0 張已存</span>
+              <p id="weather-source-note" class="text-[11px] text-gray-500 dark:text-gray-400">載入預報中…</p>
+              <button type="button" onclick="fetchWeather(true)" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-[#1B2621] text-[#3A5A40] dark:text-[#A3B18A] border border-[#DAD7CD] dark:border-[#2F4238] shrink-0">
+                更新預報
+              </button>
             </div>
-            <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">
-              上傳後自動等比例壓縮（最大寬度 1000px / JPEG 0.75），可穩定存入 <strong>15 張以上</strong>截圖不爆容量。
-            </p>
-            <div class="mt-2 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 px-2.5 py-1.5 text-[11px] font-bold text-red-800 dark:text-red-200">
-              🪪 重要提醒：巡山員查驗時仍須出示「身分證正本」，無證件視同未申請！
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div class="bg-white dark:bg-[#1B2621] rounded-xl p-2.5">
+                <div class="text-[11px] text-gray-500 dark:text-gray-400">預估氣溫</div>
+                <div id="w-temp" class="text-sm font-extrabold text-[#3A5A40] dark:text-[#A3B18A] mt-0.5">8°C – 16°C</div>
+              </div>
+              <div class="bg-white dark:bg-[#1B2621] rounded-xl p-2.5">
+                <div class="text-[11px] text-gray-500 dark:text-gray-400">降雨機率</div>
+                <div id="w-rain" class="text-sm font-extrabold text-[#588157] dark:text-[#A3B18A] mt-0.5">20%</div>
+              </div>
+              <div class="bg-white dark:bg-[#1B2621] rounded-xl p-2.5">
+                <div class="text-[11px] text-gray-500 dark:text-gray-400">最大風速</div>
+                <div id="w-wind" class="text-sm font-extrabold text-gray-800 dark:text-gray-200 mt-0.5">12 km/h</div>
+              </div>
+              <div class="bg-white dark:bg-[#1B2621] rounded-xl p-2.5">
+                <div class="text-[11px] text-gray-500 dark:text-gray-400">日出 / 日落</div>
+                <div id="w-sun" class="text-xs font-bold text-gray-800 dark:text-gray-200 mt-1">06:28 / 17:12</div>
+              </div>
             </div>
           </div>
+        </details>
 
-          <!-- Category Selector + Upload -->
-          <div class="space-y-2">
-            <label for="qr-category" class="block text-xs font-bold text-gray-700 dark:text-gray-300">選擇截圖分類標籤：</label>
-            <select id="qr-category" class="w-full rounded-xl border border-[#DAD7CD] dark:border-[#2F4238] bg-white dark:bg-[#1B2621] px-3 py-2 text-xs font-bold text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#3A5A40]">
+        <!-- 子項 2 -->
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>🧥 動態衣著視覺圖示與洋蔥式穿法</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 space-y-2.5 border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <div id="clothing-svg-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            <p class="text-xs text-gray-700 dark:text-gray-300 bg-white dark:bg-[#1B2621] rounded-xl p-2.5 border border-[#DAD7CD]/60 dark:border-[#2F4238]">
+              <span class="font-bold text-[#3A5A40] dark:text-[#A3B18A]">洋蔥式穿法：</span>排汗長袖打底 ＋ 中層刷毛/輕羽絨 ＋ 外層防風防水外套 ＋ 彈性長褲 ＋ 防滑健行鞋/雨鞋
+            </p>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <!-- ==================== 主區塊 2：兩車分流集合與一日時間軸 ==================== -->
+    <details class="lvl1 bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+      <summary class="flex items-center justify-between gap-2 px-4 py-3.5 font-bold text-sm sm:text-base text-gray-900 dark:text-gray-100 hover:bg-[#F4F6F3]/60 dark:hover:bg-white/5 transition">
+        <span class="truncate">🚗 兩車分流集合與一日時間軸</span>
+        <span class="chev text-gray-400 text-lg leading-none shrink-0">⌄</span>
+      </summary>
+      <div class="px-3 pb-3 pt-1 space-y-2 border-t border-gray-100 dark:border-[#2F4238]">
+        <!-- 子項 1 -->
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>🚘 兩車出發時間與集合點導航</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 space-y-2.5 border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="rounded-xl bg-white dark:bg-[#1B2621] border border-[#DAD7CD] dark:border-[#2F4238] p-3">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-sm font-bold text-[#3A5A40] dark:text-[#A3B18A]">台南車</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#3A5A40] text-white">05:50 出發</span>
+                </div>
+                <p class="text-xs font-bold text-gray-900 dark:text-gray-100 mt-1.5">成員：FENG、JUNG、隊長</p>
+                <p class="text-[11px] text-gray-600 dark:text-gray-400 mt-0.5">國3 接台18線，車程約 2.5～3 小時（最晚 06:00）</p>
+              </div>
+              <div class="rounded-xl bg-white dark:bg-[#1B2621] border border-[#DAD7CD] dark:border-[#2F4238] p-3">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-sm font-bold text-[#588157] dark:text-[#A3B18A]">嘉義車</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#588157] text-white">06:30 出發</span>
+                </div>
+                <p class="text-xs font-bold text-gray-900 dark:text-gray-100 mt-1.5">成員：書、臻、羽</p>
+                <p class="text-[11px] text-gray-600 dark:text-gray-400 mt-0.5">嘉義市區走台18線，車程約 1.5～2 小時</p>
+              </div>
+            </div>
+            <div class="rounded-xl bg-[#3A5A40]/10 dark:bg-[#3A5A40]/30 border border-[#3A5A40]/25 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-[#3A5A40] dark:text-[#A3B18A]">📍 08:30 共同集合點</div>
+                <div class="text-xs font-bold text-gray-900 dark:text-gray-100 mt-0.5">阿里山國家森林遊樂區入口（遊客中心旁停車場）</div>
+              </div>
+              <a href="https://www.google.com/maps/search/?api=1&query=阿里山國家森林遊樂區遊客中心" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#3A5A40] text-white text-xs font-bold shrink-0">
+                Google Maps 導航 ↗
+              </a>
+            </div>
+          </div>
+        </details>
+
+        <!-- 子項 2 -->
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>⏱️ 眠月線一日行程預估時間軸</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2.5 border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <ol class="relative border-l-2 border-[#A3B18A] ml-2 space-y-2.5 text-xs">
+              <li class="pl-3.5 relative"><span class="w-2 h-2 rounded-full bg-[#3A5A40] absolute -left-[5px] top-1.5"></span><strong class="text-[#3A5A40] dark:text-[#A3B18A]">08:30</strong> 集合、7-11 阿里山神木門市買午餐</li>
+              <li class="pl-3.5 relative"><span class="w-2 h-2 rounded-full bg-[#588157] absolute -left-[5px] top-1.5"></span><strong class="text-[#588157] dark:text-[#A3B18A]">08:45</strong> 搭電動遊園車至沼平車站起登（先上廁所）</li>
+              <li class="pl-3.5 relative"><span class="w-2 h-2 rounded-full bg-amber-600 absolute -left-[5px] top-1.5"></span><strong class="text-amber-700 dark:text-amber-400">10:00</strong> 通過一號明隧道大崩壁（戴手套拉繩）</li>
+              <li class="pl-3.5 relative"><span class="w-2 h-2 rounded-full bg-[#3A5A40] absolute -left-[5px] top-1.5"></span><strong class="text-[#3A5A40] dark:text-[#A3B18A]">12:00</strong> 抵達終點「石猴車站」午餐休息（9.2K）</li>
+              <li class="pl-3.5 relative"><span class="w-2 h-2 rounded-full bg-[#588157] absolute -left-[5px] top-1.5"></span><strong class="text-[#588157] dark:text-[#A3B18A]">13:00</strong> 原路折返</li>
+              <li class="pl-3.5 relative"><span class="w-2 h-2 rounded-full bg-[#3A5A40] absolute -left-[5px] top-1.5"></span><strong class="text-[#3A5A40] dark:text-[#A3B18A]">16:30</strong> 返抵沼平車站搭車回遊客中心（群組報平安）</li>
+              <li class="pl-3.5 relative"><span class="w-2 h-2 rounded-full bg-gray-600 absolute -left-[5px] top-1.5"></span><strong>17:00</strong> 驅車下山前往嘉義市區</li>
+            </ol>
+          </div>
+        </details>
+
+        <!-- 子項 3 -->
+        <details class="lvl2 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-red-800 dark:text-red-200">
+            <span>⏰ 13:30 強制折返關門時間警示</span>
+            <span class="chev text-red-500 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 border-t border-red-200 dark:border-red-800">
+            <div class="rounded-xl bg-white dark:bg-[#1B2621] border-2 border-red-600 p-3 text-xs font-bold text-red-800 dark:text-red-200 leading-relaxed">
+              🚨 關門鐵則：無論走到哪裡，<strong>13:30 必原地折返</strong>，確保在天黑前走完 24 座無護欄高空鐵橋！
+            </div>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <!-- ==================== 主區塊 3：園區接駁時刻表、購票＆離線票券保險箱 ==================== -->
+    <details class="lvl1 bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+      <summary class="flex items-center justify-between gap-2 px-4 py-3.5 font-bold text-sm sm:text-base text-gray-900 dark:text-gray-100 hover:bg-[#F4F6F3]/60 dark:hover:bg-white/5 transition">
+        <span class="truncate">🎫 園區接駁時刻表、購票＆離線票券保險箱</span>
+        <span class="chev text-gray-400 text-lg leading-none shrink-0">⌄</span>
+      </summary>
+      <div class="px-3 pb-3 pt-1 space-y-2 border-t border-gray-100 dark:border-[#2F4238]">
+        <!-- 子項 1 -->
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>🚌 阿里山電動遊園車（沼平線・最推薦）</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 text-xs text-gray-800 dark:text-gray-200 space-y-1 border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <p>• <strong>營運時間：</strong>08:00 – 17:00（客滿或機動發車，車程約 6 分鐘，完美銜接 08:45 起登）</p>
+            <p>• <strong>票價：</strong>全票單程 $70 / <strong class="text-[#3A5A40] dark:text-[#A3B18A]">來回 $120</strong></p>
+          </div>
+        </details>
+
+        <!-- 子項 2 -->
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>🚂 林鐵沼平線小火車時刻表</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 space-y-2 text-xs border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <div class="bg-white dark:bg-[#1B2621] rounded-lg p-2.5 border border-gray-200 dark:border-[#2F4238]">
+              <div class="font-bold text-[#3A5A40] dark:text-[#A3B18A]">去程（阿里山站 → 沼平站｜全票 $100）</div>
+              <div class="mt-1 flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-[#3A5A40]/10 dark:bg-[#3A5A40]/40 font-bold">首班 09:00</span>
+                <span class="px-2 py-0.5 rounded bg-[#3A5A40]/10 dark:bg-[#3A5A40]/40 font-bold">第二班 09:30</span>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-[#1B2621] rounded-lg p-2.5 border border-gray-200 dark:border-[#2F4238]">
+              <div class="font-bold text-[#588157] dark:text-[#A3B18A]">回程（沼平站 → 阿里山站）</div>
+              <div class="mt-1 flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-gray-100 dark:bg-[#26352E] font-bold">13:26</span>
+                <span class="px-2 py-0.5 rounded bg-gray-100 dark:bg-[#26352E] font-bold">13:56</span>
+                <span class="px-2 py-0.5 rounded bg-gray-100 dark:bg-[#26352E] font-bold">14:26</span>
+                <span class="px-2 py-0.5 rounded bg-gray-100 dark:bg-[#26352E] font-bold">15:06</span>
+                <span class="px-2 py-0.5 rounded bg-gray-100 dark:bg-[#26352E] font-bold">15:36</span>
+                <span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 font-bold">末班 16:00</span>
+              </div>
+            </div>
+            <a href="https://afrch.forest.gov.tw/0000300" target="_blank" rel="noopener noreferrer" class="inline-block font-bold text-[#3A5A40] dark:text-[#A3B18A] underline">
+              林鐵沼平線官方時刻表 ↗
+            </a>
+          </div>
+        </details>
+
+        <!-- 子項 3 -->
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>🎟️ 電子門票優惠與一鍵購票連結</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 space-y-2 text-xs border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <p class="text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-lg p-2.5">
+              本國籍憑證購買電子全票 <strong>$200</strong>（現場 $300），<strong>憑電子門票 QR Code 享「小型車免費停車（省 $100）」</strong>！
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <a href="https://forestpass.welcometw.com/tour/ajkE" target="_blank" rel="noopener noreferrer"
+                 class="flex items-center justify-center py-2.5 px-3 rounded-xl bg-[#3A5A40] text-white font-bold text-center">
+                門票＋遊園車套票 ↗
+              </a>
+              <a href="https://forestpass.welcometw.com/tour/r2aQ?lang=zh_TW" target="_blank" rel="noopener noreferrer"
+                 class="flex items-center justify-center py-2.5 px-3 rounded-xl bg-white dark:bg-[#1B2621] border border-[#3A5A40] dark:border-[#A3B18A] text-[#3A5A40] dark:text-[#A3B18A] font-bold text-center">
+                單買門票贈免費停車 ↗
+              </a>
+            </div>
+          </div>
+        </details>
+
+        <!-- 子項 4 -->
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>🔐 本機入園證＆票券離線保險箱</span>
+            <span class="flex items-center gap-1.5 shrink-0">
+              <span id="qr-count-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#3A5A40]/15 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A]">0 張</span>
+              <span class="chev text-gray-400 text-base leading-none">⌄</span>
+            </span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 space-y-2.5 border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <p class="text-[11px] text-gray-600 dark:text-gray-400">自動等比例壓縮至 1000px / JPEG 0.75，可穩定存入 15 張以上截圖。</p>
+            <div class="rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 px-2.5 py-1.5 text-[11px] font-bold text-red-800 dark:text-red-200">
+              🪪 查驗時仍須出示「身分證正本」，無證件視同未申請！
+            </div>
+            <select id="qr-category" class="w-full rounded-xl border border-[#DAD7CD] dark:border-[#2F4238] bg-white dark:bg-[#1B2621] px-3 py-2 text-xs font-bold text-gray-900 dark:text-gray-100">
               <option value="台灣一葉蘭自然保留區入園許可證">🪪 台灣一葉蘭自然保留區入園許可證截圖</option>
               <option value="門票 QR Code">🎫 門票 QR Code</option>
               <option value="遊園車票 QR Code">🚐 遊園車票 QR Code</option>
             </select>
-            <label class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#588157] text-white text-xs font-bold cursor-pointer hover:bg-[#3A5A40] active:scale-98 transition shadow-sm">
+            <label class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#588157] text-white text-xs font-bold cursor-pointer hover:bg-[#3A5A40] transition">
               <span>＋ 上傳截圖至本機保險箱（支援多張）</span>
               <input id="qr-upload" type="file" accept="image/*" multiple class="sr-only" />
             </label>
+            <div id="qr-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            <p id="qr-empty" class="text-xs text-center text-gray-500 dark:text-gray-400 py-1">尚未存入任何截圖。</p>
           </div>
+        </details>
+      </div>
+    </details>
 
-          <div id="qr-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-          <p id="qr-empty" class="text-xs text-center text-gray-500 dark:text-gray-400 py-2">尚未存入任何截圖，建議出發前先上傳備份。</p>
-        </div>
-      </article>
-    </section>
-
-    <!-- ==================== 分頁 2：路線海拔 ==================== -->
-    <section id="tab-2" class="tab-panel space-y-4">
-
-      <!-- 卡片 3【新增】：入口動線圖解（7-11 → 眠月線）＆相對位置圖 -->
-      <article class="bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] p-4 space-y-4">
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-xl bg-[#3A5A40]/10 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A] flex items-center justify-center text-lg">🧭</span>
-          <div>
-            <h2 class="text-base font-bold text-gray-900 dark:text-gray-100">卡片 3｜入口動線圖解（7-11 → 眠月線）</h2>
-            <p class="text-xs text-gray-500 dark:text-gray-400">防走錯現役鐵軌（違者依鐵路法罰 1–5 萬元）</p>
+    <!-- ==================== 主區塊 4：眠月線路線圖、相對位置與海拔剖面 ==================== -->
+    <details class="lvl1 bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+      <summary class="flex items-center justify-between gap-2 px-4 py-3.5 font-bold text-sm sm:text-base text-gray-900 dark:text-gray-100 hover:bg-[#F4F6F3]/60 dark:hover:bg-white/5 transition">
+        <span class="truncate">🗺️ 眠月線路線圖、相對位置與海拔剖面</span>
+        <span class="chev text-gray-400 text-lg leading-none shrink-0">⌄</span>
+      </summary>
+      <div class="px-3 pb-3 pt-1 space-y-2 border-t border-gray-100 dark:border-[#2F4238]">
+        <!-- 子項 1 -->
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>🧭 入口防走錯動線圖（7-11 → 沼平 → 眠月線）</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 space-y-2.5 border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <button type="button" onclick="openSvgZoom(this.querySelector('svg'), '入口防走錯動線圖（點擊縮放）')" class="w-full block rounded-xl bg-white dark:bg-[#1B2621] p-2 border border-[#DAD7CD] dark:border-[#2F4238] text-left">
+              <svg viewBox="0 0 360 355" class="w-full max-w-md mx-auto h-auto" role="img" aria-label="7-11 到眠月線入口動線 SVG 圖解">
+                <defs>
+                  <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L7,3 z" fill="#3A5A40" />
+                  </marker>
+                </defs>
+                <rect x="20" y="10" width="320" height="46" rx="10" fill="#3A5A40" />
+                <text x="180" y="30" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">1. 阿里山 7-11 神木門市（買午餐、上廁所）</text>
+                <text x="180" y="46" text-anchor="middle" fill="#DAD7CD" font-size="10">搭電動遊園車（6 分鐘）或步行森之道（25 分鐘）</text>
+                <line x1="180" y1="56" x2="180" y2="78" stroke="#3A5A40" stroke-width="2.5" marker-end="url(#arrowGreen)" />
+                <rect x="20" y="82" width="320" height="58" rx="10" fill="#FFFFFF" stroke="#588157" stroke-width="2" />
+                <text x="180" y="101" text-anchor="middle" fill="#1F2937" font-size="12" font-weight="bold">2. 沼平車站（B1 沖水廁所・1F 飲水機最後補給）</text>
+                <text x="180" y="117" text-anchor="middle" fill="#374151" font-size="10">出站「右轉」經阿里山閣大飯店 → 姊妹潭/塔山步道指標下樓梯</text>
+                <text x="180" y="132" text-anchor="middle" fill="#B45309" font-size="10.5" font-weight="bold">遇大木雕後 Y 字路口「走右邊」進入塔山步道</text>
+                <line x1="180" y1="140" x2="180" y2="162" stroke="#3A5A40" stroke-width="2.5" marker-end="url(#arrowGreen)" />
+                <rect x="16" y="166" width="136" height="68" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" stroke-dasharray="4 3" />
+                <text x="84" y="186" text-anchor="middle" fill="#991B1B" font-size="11" font-weight="bold">🚫 左側：現役鐵軌</text>
+                <text x="84" y="203" text-anchor="middle" fill="#B91C1C" font-size="9.5">營運中小火車通行</text>
+                <text x="84" y="220" text-anchor="middle" fill="#991B1B" font-size="10" font-weight="bold">嚴禁跨越！罰 1–5 萬</text>
+                <rect x="164" y="166" width="180" height="68" rx="10" fill="#ECFDF5" stroke="#3A5A40" stroke-width="2" />
+                <text x="254" y="187" text-anchor="middle" fill="#065F46" font-size="11.5" font-weight="bold">3. 塔山步道（走右側木棧道）</text>
+                <text x="254" y="205" text-anchor="middle" fill="#047857" font-size="10">約 2K 微爬升階梯</text>
+                <text x="254" y="222" text-anchor="middle" fill="#065F46" font-size="10">安全合法起登路線 ✓</text>
+                <line x1="254" y1="234" x2="254" y2="256" stroke="#3A5A40" stroke-width="2.5" marker-end="url(#arrowGreen)" />
+                <rect x="20" y="260" width="320" height="80" rx="10" fill="#588157" />
+                <text x="180" y="281" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">4. 十分道平台（2K 終點・設有一排休息木椅）</text>
+                <text x="180" y="300" text-anchor="middle" fill="#FEF3C7" font-size="11" font-weight="bold">遇 Y 字岔路「走左邊」→ 正式切入眠月線舊鐵道！</text>
+                <text x="180" y="318" text-anchor="middle" fill="#DAD7CD" font-size="10">（已停駛廢棄鐵道，可沿枕木往一號明隧道）</text>
+              </svg>
+              <div class="text-[10px] text-center text-gray-500 mt-1">🔍 點擊圖表可放大檢視</div>
+            </button>
+            <ol class="space-y-1.5 text-xs text-gray-800 dark:text-gray-200 leading-relaxed">
+              <li><strong>1. 7-11 神木門市：</strong>買午餐 → 遊園車至「沼平車站」。</li>
+              <li><strong>2. 沼平車站：</strong>出站<strong>右轉</strong>經阿里山閣 → 姊妹潭指標下樓梯 → 遇大木雕 Y 字路口<strong>「走右邊」</strong>進塔山步道。</li>
+              <li class="text-red-700 dark:text-red-300 font-bold">3. 塔山步道：左側為現役鐵軌（嚴禁跨越，罰 1–5 萬）。</li>
+              <li><strong>4. 十分道平台：</strong>Y 字路口<strong>「走左邊」</strong>正式進入眠月線！</li>
+            </ol>
           </div>
-        </div>
+        </details>
 
-        <!-- SVG Route Flowchart -->
-        <div class="rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] p-2.5 overflow-x-auto">
-          <svg viewBox="0 0 360 355" class="w-full max-w-md mx-auto h-auto" role="img" aria-label="7-11 到眠月線入口動線 SVG 圖解">
-            <defs>
-              <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                <path d="M0,0 L0,6 L7,3 z" fill="#3A5A40" />
-              </marker>
-            </defs>
-            <!-- Step 1 -->
-            <rect x="20" y="10" width="320" height="46" rx="10" fill="#3A5A40" />
-            <text x="180" y="30" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">1. 阿里山 7-11 神木門市（買午餐、上廁所）</text>
-            <text x="180" y="46" text-anchor="middle" fill="#DAD7CD" font-size="10">搭電動遊園車（6 分鐘）或步行森之道（25 分鐘）</text>
+        <!-- 子項 2 -->
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>⛰️ 全線相對位置與海拔剖面圖（0K – 9.2K）</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 space-y-3 border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <!-- SVG Elevation Profile -->
+            <button type="button" onclick="openSvgZoom(this.querySelector('svg'), '全線海拔剖面圖（0K – 9.2K）')" class="w-full block rounded-xl bg-white dark:bg-[#1B2621] p-2.5 border border-[#DAD7CD] dark:border-[#2F4238]">
+              <svg viewBox="0 0 360 175" class="w-full h-auto" role="img" aria-label="眠月線 0K 到 9.2K 海拔剖面折線圖">
+                <defs>
+                  <linearGradient id="elevFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#588157" stop-opacity="0.38" />
+                    <stop offset="100%" stop-color="#588157" stop-opacity="0.03" />
+                  </linearGradient>
+                </defs>
+                <line x1="36" y1="30" x2="345" y2="30" stroke="#CBD5E1" stroke-dasharray="3 3" stroke-width="1" />
+                <line x1="36" y1="75" x2="345" y2="75" stroke="#CBD5E1" stroke-dasharray="3 3" stroke-width="1" />
+                <line x1="36" y1="120" x2="345" y2="120" stroke="#CBD5E1" stroke-dasharray="3 3" stroke-width="1" />
+                <text x="4" y="34" fill="#64748B" font-size="9">2360m</text>
+                <text x="4" y="79" fill="#64748B" font-size="9">2310m</text>
+                <text x="4" y="124" fill="#64748B" font-size="9">2260m</text>
+                <polygon points="44,107 108,48 134,57 222,44 238,50 340,68 340,128 44,128" fill="url(#elevFill)" />
+                <polyline points="44,107 108,48 134,57 222,44 238,50 340,68" fill="none" stroke="#3A5A40" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="44" cy="107" r="4.5" fill="#3A5A40" stroke="#FFF" stroke-width="1.5" />
+                <circle cx="108" cy="48" r="4.5" fill="#588157" stroke="#FFF" stroke-width="1.5" />
+                <circle cx="134" cy="57" r="4.5" fill="#D97706" stroke="#FFF" stroke-width="1.5" />
+                <circle cx="222" cy="44" r="4.5" fill="#588157" stroke="#FFF" stroke-width="1.5" />
+                <circle cx="238" cy="50" r="4.5" fill="#DC2626" stroke="#FFF" stroke-width="1.5" />
+                <circle cx="340" cy="68" r="4.5" fill="#3A5A40" stroke="#FFF" stroke-width="1.5" />
+                <text x="44" y="144" text-anchor="middle" fill="#334155" font-size="9" font-weight="bold">0K 沼平</text>
+                <text x="44" y="156" text-anchor="middle" fill="#64748B" font-size="8.5">2274m</text>
+                <text x="104" y="24" text-anchor="middle" fill="#334155" font-size="9" font-weight="bold">2K 十分道</text>
+                <text x="104" y="35" text-anchor="middle" fill="#64748B" font-size="8.5">2340m</text>
+                <text x="142" y="144" text-anchor="middle" fill="#B45309" font-size="9" font-weight="bold">2.8K 大崩壁</text>
+                <text x="142" y="156" text-anchor="middle" fill="#64748B" font-size="8.5">2330m</text>
+                <text x="216" y="24" text-anchor="middle" fill="#334155" font-size="9" font-weight="bold">5.5K 塔山</text>
+                <text x="216" y="35" text-anchor="middle" fill="#64748B" font-size="8.5">2345m</text>
+                <text x="255" y="144" text-anchor="middle" fill="#DC2626" font-size="9" font-weight="bold">6K 保留區界線</text>
+                <text x="332" y="54" text-anchor="middle" fill="#334155" font-size="9" font-weight="bold">9.2K 石猴</text>
+                <text x="332" y="156" text-anchor="middle" fill="#64748B" font-size="8.5">2318m</text>
+              </svg>
+              <div class="text-[10px] text-center text-gray-500 mt-1">🔍 點擊海拔圖可放大觀看</div>
+            </button>
 
-            <line x1="180" y1="56" x2="180" y2="78" stroke="#3A5A40" stroke-width="2.5" marker-end="url(#arrowGreen)" />
+            <!-- Uploaded Physical Route Map Photos (Pre-cached Offline!) -->
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold text-[#3A5A40] dark:text-[#A3B18A]">📍 實體路線相對位置圖（已離線快取・點擊放大）</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="openImgZoom('./assets/map-1.webp', '眠月線相對位置圖 1')" class="rounded-xl overflow-hidden border border-[#DAD7CD] dark:border-[#2F4238] bg-black">
+                  <img src="./assets/map-1.webp" alt="眠月線相對位置圖 1" class="w-full h-36 object-contain" loading="lazy" />
+                </button>
+                <button type="button" onclick="openImgZoom('./assets/map-2.webp', '眠月線相對位置圖 2')" class="rounded-xl overflow-hidden border border-[#DAD7CD] dark:border-[#2F4238] bg-black">
+                  <img src="./assets/map-2.webp" alt="眠月線相對位置圖 2" class="w-full h-36 object-contain" loading="lazy" />
+                </button>
+              </div>
+            </div>
 
-            <!-- Step 2 -->
-            <rect x="20" y="82" width="320" height="58" rx="10" fill="#FFFFFF" stroke="#588157" stroke-width="2" />
-            <text x="180" y="101" text-anchor="middle" fill="#1F2937" font-size="12" font-weight="bold">2. 沼平車站（B1 沖水廁所・1F 飲水機最後補給）</text>
-            <text x="180" y="117" text-anchor="middle" fill="#374151" font-size="10">出站「右轉」經阿里山閣大飯店 → 依姊妹潭/塔山步道指標下樓梯</text>
-            <text x="180" y="132" text-anchor="middle" fill="#B45309" font-size="10.5" font-weight="bold">遇大木雕後 Y 字路口「走右邊」進入塔山步道</text>
-
-            <line x1="180" y1="140" x2="180" y2="162" stroke="#3A5A40" stroke-width="2.5" marker-end="url(#arrowGreen)" />
-
-            <!-- Step 3 + Danger Parallel Track -->
-            <rect x="16" y="166" width="136" height="68" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" stroke-dasharray="4 3" />
-            <text x="84" y="186" text-anchor="middle" fill="#991B1B" font-size="11" font-weight="bold">🚫 左側：現役鐵軌</text>
-            <text x="84" y="203" text-anchor="middle" fill="#B91C1C" font-size="9.5">營運中小火車通行</text>
-            <text x="84" y="220" text-anchor="middle" fill="#991B1B" font-size="10" font-weight="bold">嚴禁跨越！罰 1–5 萬</text>
-
-            <rect x="164" y="166" width="180" height="68" rx="10" fill="#ECFDF5" stroke="#3A5A40" stroke-width="2" />
-            <text x="254" y="187" text-anchor="middle" fill="#065F46" font-size="11.5" font-weight="bold">3. 塔山步道（走右側木棧道）</text>
-            <text x="254" y="205" text-anchor="middle" fill="#047857" font-size="10">約 2K 微爬升階梯</text>
-            <text x="254" y="222" text-anchor="middle" fill="#065F46" font-size="10">安全合法起登路線 ✓</text>
-
-            <line x1="254" y1="234" x2="254" y2="256" stroke="#3A5A40" stroke-width="2.5" marker-end="url(#arrowGreen)" />
-
-            <!-- Step 4 -->
-            <rect x="20" y="260" width="320" height="80" rx="10" fill="#588157" />
-            <text x="180" y="281" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">4. 十分道平台（2K 終點・設有一排休息木椅）</text>
-            <text x="180" y="300" text-anchor="middle" fill="#FEF3C7" font-size="11" font-weight="bold">遇 Y 字岔路「走左邊」→ 正式切入眠月線舊鐵道！</text>
-            <text x="180" y="318" text-anchor="middle" fill="#DAD7CD" font-size="10">（已停駛廢棄鐵道，可開始沿枕木前進往一號明隧道）</text>
-          </svg>
-        </div>
-
-        <!-- Step-by-step Text List -->
-        <ol class="space-y-2 text-xs text-gray-800 dark:text-gray-200 leading-relaxed">
-          <li class="p-2.5 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18]">
-            <span class="font-bold text-[#3A5A40] dark:text-[#A3B18A]">1. 阿里山 7-11 神木門市：</span>買午餐、上廁所 → 搭電動遊園車（6 分鐘）或步行森之道（25 分鐘）至「沼平車站」。
-          </li>
-          <li class="p-2.5 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18]">
-            <span class="font-bold text-[#3A5A40] dark:text-[#A3B18A]">2. 沼平車站：</span>B1 沖水廁所、1F 飲水機最後補給 → 出站<strong>右轉</strong>經阿里山閣大飯店 → 依「姊妹潭 / 塔山步道」指標下樓梯 → 遇見大木雕後的 <strong>Y 字路口「走右邊」</strong> 進入塔山步道。
-          </li>
-          <li class="p-2.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800">
-            <span class="font-bold text-red-700 dark:text-red-300">3. 塔山步道（2K 微爬升階梯）：</span>沿途左側為<strong>營運中現役鐵軌（嚴禁跨越行走，違者罰 1–5 萬）</strong>。
-          </li>
-          <li class="p-2.5 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18]">
-            <span class="font-bold text-[#3A5A40] dark:text-[#A3B18A]">4. 十分道平台（2K 終點）：</span>設有一排休息木椅，遇 Y 字岔路<strong>「走左邊」</strong>，正式切入已停駛的眠月線舊鐵道！
-          </li>
-        </ol>
-      </article>
-
-      <!-- 卡片 4【新增】：全線海拔剖面與里程對應表（0K – 9.2K） -->
-      <article class="bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] p-4 space-y-4">
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-xl bg-[#588157]/15 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A] flex items-center justify-center text-lg">⛰️</span>
-          <div>
-            <h2 class="text-base font-bold text-gray-900 dark:text-gray-100">卡片 4｜全線海拔剖面與里程對應表</h2>
-            <p class="text-xs text-gray-500 dark:text-gray-400">0K – 9.2K｜總海拔落差約 100m，平緩長距離</p>
-          </div>
-        </div>
-
-        <!-- SVG Elevation Profile -->
-        <div class="rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] p-3">
-          <svg viewBox="0 0 360 175" class="w-full h-auto" role="img" aria-label="眠月線 0K 到 9.2K 海拔剖面折線圖">
-            <defs>
-              <linearGradient id="elevFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#588157" stop-opacity="0.38" />
-                <stop offset="100%" stop-color="#588157" stop-opacity="0.03" />
-              </linearGradient>
-            </defs>
-            <!-- Grid lines -->
-            <line x1="36" y1="30" x2="345" y2="30" stroke="#CBD5E1" stroke-dasharray="3 3" stroke-width="1" />
-            <line x1="36" y1="75" x2="345" y2="75" stroke="#CBD5E1" stroke-dasharray="3 3" stroke-width="1" />
-            <line x1="36" y1="120" x2="345" y2="120" stroke="#CBD5E1" stroke-dasharray="3 3" stroke-width="1" />
-            <text x="4" y="34" fill="#64748B" font-size="9">2360m</text>
-            <text x="4" y="79" fill="#64748B" font-size="9">2310m</text>
-            <text x="4" y="124" fill="#64748B" font-size="9">2260m</text>
-
-            <!-- Area & Line (0K:44,107 | 2K:108,48 | 2.8K:134,57 | 5.5K:222,44 | 6K:238,50 | 9.2K:340,68) -->
-            <polygon points="44,107 108,48 134,57 222,44 238,50 340,68 340,128 44,128" fill="url(#elevFill)" />
-            <polyline points="44,107 108,48 134,57 222,44 238,50 340,68" fill="none" stroke="#3A5A40" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-
-            <!-- Points -->
-            <circle cx="44" cy="107" r="4.5" fill="#3A5A40" stroke="#FFF" stroke-width="1.5" />
-            <circle cx="108" cy="48" r="4.5" fill="#588157" stroke="#FFF" stroke-width="1.5" />
-            <circle cx="134" cy="57" r="4.5" fill="#D97706" stroke="#FFF" stroke-width="1.5" />
-            <circle cx="222" cy="44" r="4.5" fill="#588157" stroke="#FFF" stroke-width="1.5" />
-            <circle cx="238" cy="50" r="4.5" fill="#DC2626" stroke="#FFF" stroke-width="1.5" />
-            <circle cx="340" cy="68" r="4.5" fill="#3A5A40" stroke="#FFF" stroke-width="1.5" />
-
-            <!-- Labels -->
-            <text x="44" y="144" text-anchor="middle" fill="#334155" font-size="9" font-weight="bold">0K 沼平</text>
-            <text x="44" y="156" text-anchor="middle" fill="#64748B" font-size="8.5">2274m</text>
-
-            <text x="104" y="24" text-anchor="middle" fill="#334155" font-size="9" font-weight="bold">2K 十分道</text>
-            <text x="104" y="35" text-anchor="middle" fill="#64748B" font-size="8.5">2340m</text>
-
-            <text x="142" y="144" text-anchor="middle" fill="#B45309" font-size="9" font-weight="bold">2.8K 大崩壁</text>
-            <text x="142" y="156" text-anchor="middle" fill="#64748B" font-size="8.5">2330m</text>
-
-            <text x="216" y="24" text-anchor="middle" fill="#334155" font-size="9" font-weight="bold">5.5K 塔山</text>
-            <text x="216" y="35" text-anchor="middle" fill="#64748B" font-size="8.5">2345m</text>
-
-            <text x="255" y="144" text-anchor="middle" fill="#DC2626" font-size="9" font-weight="bold">6K 保留區界線</text>
-
-            <text x="332" y="54" text-anchor="middle" fill="#334155" font-size="9" font-weight="bold">9.2K 石猴</text>
-            <text x="332" y="156" text-anchor="middle" fill="#64748B" font-size="8.5">2318m</text>
-          </svg>
-        </div>
-
-        <!-- Mileage Table -->
-        <div class="space-y-2 text-xs">
-          <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18]">
-            <span class="px-2 py-0.5 rounded bg-[#3A5A40] text-white font-bold shrink-0">0.0K</span>
-            <div><span class="font-bold text-gray-900 dark:text-gray-100">沼平車站（2,274m）：</span>起點、沖水廁所、飲水機</div>
-          </div>
-          <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18]">
-            <span class="px-2 py-0.5 rounded bg-[#588157] text-white font-bold shrink-0">2.0K</span>
-            <div><span class="font-bold text-gray-900 dark:text-gray-100">十分道平台（2,340m）：</span>塔山步道終點、切入眠月線鐵道</div>
-          </div>
-          <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
-            <span class="px-2 py-0.5 rounded bg-amber-600 text-white font-bold shrink-0">2.8K</span>
-            <div><span class="font-bold text-amber-900 dark:text-amber-200">一號明隧道＆大崩壁（2,330m）：</span>需戴手套拉繩通過</div>
-          </div>
-          <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18]">
-            <span class="px-2 py-0.5 rounded bg-[#588157] text-white font-bold shrink-0">5.5K</span>
-            <div><span class="font-bold text-gray-900 dark:text-gray-100">塔山車站（2,345m）：</span>簡易生態廁所、舊月台遺跡</div>
-          </div>
-          <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800">
-            <span class="px-2 py-0.5 rounded bg-red-600 text-white font-bold shrink-0">6.0K</span>
-            <div><span class="font-bold text-red-900 dark:text-red-200">第 13 號橋梁：</span><strong>進入「台灣一葉蘭自然保留區」界線</strong>（查驗證件重點區）</div>
-          </div>
-          <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18]">
-            <span class="px-2 py-0.5 rounded bg-gray-700 text-white font-bold shrink-0">6.0–8.5K</span>
-            <div><span class="font-bold text-gray-900 dark:text-gray-100">連續隧道與高空鐵橋群：</span>全線共 12 座隧道、24 座無護欄高空橋梁</div>
-          </div>
-          <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#3A5A40]/10 dark:bg-[#3A5A40]/30 border border-[#3A5A40]/30">
-            <span class="px-2 py-0.5 rounded bg-[#3A5A40] text-white font-bold shrink-0">9.2K</span>
-            <div><span class="font-bold text-[#3A5A40] dark:text-[#A3B18A]">石猴車站（2,318m）：</span>單日折返終點、生態廁所、傾斜木造車站、31m 石猴巨岩</div>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- ==================== 分頁 3：補給生理 ==================== -->
-    <section id="tab-3" class="tab-panel space-y-4">
-
-      <!-- 卡片 5【新增】：廁所、水源實況＆冬季運動營養策略 -->
-      <article class="bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] p-4 space-y-3.5">
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-xl bg-[#3A5A40]/10 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A] flex items-center justify-center text-lg">💧</span>
-          <div>
-            <h2 class="text-base font-bold text-gray-900 dark:text-gray-100">卡片 5｜廁所、水源實況＆冬季運動營養策略</h2>
-            <p class="text-xs text-gray-500 dark:text-gray-400">低溫防抽筋與無水生態廁所對策</p>
-          </div>
-        </div>
-
-        <div class="rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] p-3 space-y-1.5">
-          <h3 class="text-xs font-extrabold text-[#3A5A40] dark:text-[#A3B18A]">🚻 廁所分布</h3>
-          <p class="text-xs text-gray-800 dark:text-gray-200 leading-relaxed">
-            僅<strong>「沼平車站 B1」</strong>有沖水廁所與衛生紙；<strong>「塔山車站（5.5K）」</strong>與<strong>「石猴車站（9.2K）」</strong>皆為<strong>無水自然分解生態廁所</strong>，務必自備面紙與密封夾鏈袋將衛生紙背下山。
-          </p>
-        </div>
-
-        <div class="rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] p-3 space-y-1.5">
-          <h3 class="text-xs font-extrabold text-[#588157] dark:text-[#A3B18A]">💧 水源實況與冬季飲水計算</h3>
-          <p class="text-xs text-gray-800 dark:text-gray-200 leading-relaxed">
-            全線無穩定自來水（岩壁滲水或集水桶乾季可能無水且不可生飲），<strong>每人務必自備 1,500mL – 2,000mL 飲用水</strong>（建議其中 500mL 裝熱水放保溫瓶）。
-          </p>
-        </div>
-
-        <div class="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-3 space-y-2">
-          <h3 class="text-xs font-extrabold text-amber-900 dark:text-amber-200">⚡ 冬季營養與防抽筋補給（運動醫學建議）</h3>
-          <ul class="space-y-1.5 text-xs text-amber-950 dark:text-amber-100 leading-relaxed">
-            <li>• <strong>低溫隱形脫水預防：</strong>12 月山區乾冷不易口渴，每 40–60 分鐘小口補水並搭配<strong>低滲透壓電解質粉或鹽糖</strong>，預防後半段走枕木小腿抽筋。</li>
-            <li>• <strong>分階段能量補給：</strong>出發前（適量咖啡因提神專注） → 行進間每小時（能量果凍、堅果、巧克力、蘇打餅維持體溫） → 石猴車站午餐（御飯糰/麵包＋保溫瓶熱飲）。</li>
-          </ul>
-        </div>
-      </article>
-
-      <!-- 卡片 6：12/4 阿里山天氣預報＆動態衣著視覺圖示（SVG） -->
-      <article class="bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] p-4 space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-xl bg-[#3A5A40]/10 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A] flex items-center justify-center text-lg">🌤️</span>
-            <div>
-              <h2 class="text-base font-bold text-gray-900 dark:text-gray-100">卡片 6｜12/4 阿里山天氣＆動態衣著圖示</h2>
-              <p id="weather-source-note" class="text-xs text-gray-500 dark:text-gray-400">載入預報中…</p>
+            <!-- Mileage Correspondence -->
+            <div class="space-y-1.5 text-xs text-gray-800 dark:text-gray-200">
+              <div><strong class="text-[#3A5A40] dark:text-[#A3B18A]">0.0K</strong> 沼平車站（2,274m）：起點、沖水廁所、飲水機</div>
+              <div><strong class="text-[#588157] dark:text-[#A3B18A]">2.0K</strong> 十分道平台（2,340m）：塔山步道終點、切入眠月線</div>
+              <div><strong class="text-amber-700 dark:text-amber-400">2.8K</strong> 一號明隧道大崩壁（2,330m）：戴手套拉繩通過</div>
+              <div><strong class="text-[#588157] dark:text-[#A3B18A]">5.5K</strong> 塔山車站（2,345m）：簡易生態廁所、舊月台遺跡</div>
+              <div><strong class="text-red-700 dark:text-red-300">6.0K</strong> 第 13 號橋梁：<strong>台灣一葉蘭自然保留區界線</strong></div>
+              <div><strong class="text-[#3A5A40] dark:text-[#A3B18A]">9.2K</strong> 石猴車站（2,318m）：單日折返終點、生態廁所</div>
             </div>
           </div>
-          <button type="button" onclick="fetchWeather(true)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#F4F6F3] dark:bg-[#131C18] text-[#3A5A40] dark:text-[#A3B18A] hover:opacity-80 active:scale-95 transition">
-            更新預報
-          </button>
-        </div>
+        </details>
+      </div>
+    </details>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div class="bg-[#F4F6F3] dark:bg-[#131C18] rounded-xl p-2.5">
-            <div class="text-[11px] text-gray-500 dark:text-gray-400">預估氣溫</div>
-            <div id="w-temp" class="text-base font-extrabold text-[#3A5A40] dark:text-[#A3B18A] mt-0.5">8°C – 16°C</div>
+    <!-- ==================== 主區塊 5：廁所、水源實況＆冬季運動營養策略 ==================== -->
+    <details class="lvl1 bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+      <summary class="flex items-center justify-between gap-2 px-4 py-3.5 font-bold text-sm sm:text-base text-gray-900 dark:text-gray-100 hover:bg-[#F4F6F3]/60 dark:hover:bg-white/5 transition">
+        <span class="truncate">💧 廁所、水源實況＆冬季運動營養策略</span>
+        <span class="chev text-gray-400 text-lg leading-none shrink-0">⌄</span>
+      </summary>
+      <div class="px-3 pb-3 pt-1 space-y-2 border-t border-gray-100 dark:border-[#2F4238]">
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>🚻 沿線廁所分布與無痕山林規範</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 text-xs text-gray-800 dark:text-gray-200 leading-relaxed border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            僅「沼平車站 B1」有水沖水廁所；5.5K 塔山車站與 9.2K 石猴車站僅有<strong>「無水生態廁所」</strong>，務必自備面紙與密封夾鏈袋將衛生紙帶下山。
           </div>
-          <div class="bg-[#F4F6F3] dark:bg-[#131C18] rounded-xl p-2.5">
-            <div class="text-[11px] text-gray-500 dark:text-gray-400">降雨機率</div>
-            <div id="w-rain" class="text-base font-extrabold text-[#588157] dark:text-[#A3B18A] mt-0.5">20%</div>
+        </details>
+
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>💦 水源實況與冬季飲水攜帶量</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 text-xs text-gray-800 dark:text-gray-200 leading-relaxed border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            全線無穩定自來水（岩壁滲水不可生飲），每人務必自備 <strong>1,500mL – 2,000mL</strong> 飲用水，建議含 <strong>500mL 保溫瓶熱水</strong>。
           </div>
-          <div class="bg-[#F4F6F3] dark:bg-[#131C18] rounded-xl p-2.5">
-            <div class="text-[11px] text-gray-500 dark:text-gray-400">最大風速</div>
-            <div id="w-wind" class="text-base font-extrabold text-gray-800 dark:text-gray-200 mt-0.5">12 km/h</div>
+        </details>
+
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>⚡ 冬季營養補給與防抽筋策略</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 text-xs text-gray-800 dark:text-gray-200 leading-relaxed space-y-1.5 border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <p>• <strong>防隱形脫水＆抽筋：</strong>低溫乾冷不易口渴，每 40–60 分鐘補水＋低滲透壓電解質粉／鹽糖防小腿抽筋。</p>
+            <p>• <strong>分階段補給：</strong>出發前（適量咖啡因） → 行進間每小時（能量果凍／堅果／巧克力） → 石猴車站午餐（飯糰配保溫瓶熱飲）。</p>
           </div>
-          <div class="bg-[#F4F6F3] dark:bg-[#131C18] rounded-xl p-2.5">
-            <div class="text-[11px] text-gray-500 dark:text-gray-400">日出 / 日落</div>
-            <div id="w-sun" class="text-xs font-bold text-gray-800 dark:text-gray-200 mt-1">06:28 / 17:12</div>
+        </details>
+      </div>
+    </details>
+
+    <!-- ==================== 主區塊 6：必拍打卡景點、限定特典與百年歷史 ==================== -->
+    <details class="lvl1 bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+      <summary class="flex items-center justify-between gap-2 px-4 py-3.5 font-bold text-sm sm:text-base text-gray-900 dark:text-gray-100 hover:bg-[#F4F6F3]/60 dark:hover:bg-white/5 transition">
+        <span class="truncate">📸 必拍打卡景點、限定特典與百年歷史</span>
+        <span class="chev text-gray-400 text-lg leading-none shrink-0">⌄</span>
+      </summary>
+      <div class="px-3 pb-3 pt-1 space-y-2 border-t border-gray-100 dark:border-[#2F4238]">
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>📷 4 大必拍取景點與安全提醒</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 text-xs text-gray-800 dark:text-gray-200 space-y-1.5 leading-relaxed border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <p>1. <strong>一號明隧道大崩壁：</strong>廣角橫拍壯闊山谷（遠離無護欄邊緣）。</p>
+            <p>2. <strong>第 3＆5 號隧道口：</strong>走出漆黑隧道迎向杉林陽光的《神隱少女》感。</p>
+            <p class="text-red-700 dark:text-red-300 font-bold">3. 第 11＆19–24 號高空鐵橋：嚴禁邊走邊拍！須站橋頭安全平台定點拍攝。</p>
+            <p>4. <strong>石猴車站傾斜月台：</strong>921 地震留下的歷史遺跡。</p>
           </div>
-        </div>
+        </details>
 
-        <!-- Dynamic SVG Clothing Visual Cards -->
-        <div class="border-t border-gray-100 dark:border-[#2F4238] pt-3 space-y-2.5">
-          <div class="text-xs font-bold text-gray-800 dark:text-gray-200">動態衣著視覺圖示（依預報氣溫與降雨自動亮燈）</div>
-          <div id="clothing-svg-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-        </div>
-      </article>
-    </section>
-
-    <!-- ==================== 分頁 4：景點歷史 ==================== -->
-    <section id="tab-4" class="tab-panel space-y-4">
-
-      <!-- 卡片 7【新增】：眠月線必拍打卡點＆山林限定特典 -->
-      <article class="bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] p-4 space-y-4">
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-xl bg-[#3A5A40]/10 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A] flex items-center justify-center text-lg">📸</span>
-          <div>
-            <h2 class="text-base font-bold text-gray-900 dark:text-gray-100">卡片 7｜必拍打卡點＆山林限定特典</h2>
-            <p class="text-xs text-gray-500 dark:text-gray-400">安全第一！高空鐵橋嚴禁邊走邊拍</p>
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>✨ 季節與生態限定特典</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 text-xs text-gray-800 dark:text-gray-200 space-y-1 leading-relaxed border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <p>• 12 月午後雲霧杉林「耶穌光（雲霧琉璃光）」。</p>
+            <p>• 親人的高海拔鳥類「白耳畫眉」與「金翼白眉」（嚴禁餵食）。</p>
           </div>
-        </div>
+        </details>
 
-        <div class="space-y-2.5">
-          <h3 class="text-xs font-extrabold text-[#3A5A40] dark:text-[#A3B18A]">📸 4 大必拍取景點</h3>
-          <div class="grid grid-cols-1 gap-2 text-xs">
-            <div class="p-3 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238]">
-              <div class="font-bold text-gray-900 dark:text-gray-100">1. 一號明隧道大崩壁</div>
-              <p class="text-gray-700 dark:text-gray-300 mt-0.5">混凝土廊道搭配壯闊山谷，建議廣角橫拍（務必遠離無護欄邊緣）。</p>
-            </div>
-            <div class="p-3 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238]">
-              <div class="font-bold text-gray-900 dark:text-gray-100">2. 第 3 號＆第 5 號隧道口</div>
-              <p class="text-gray-700 dark:text-gray-300 mt-0.5">走出漆黑隧道迎向杉林陽光的《神隱少女》秘境感，適合背影抓拍。</p>
-            </div>
-            <div class="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800">
-              <div class="font-bold text-red-800 dark:text-red-200">3. 第 11 號＆第 19～24 號高空鐵橋</div>
-              <p class="text-red-950 dark:text-red-100 mt-0.5">高達 3～4 層樓的架空木棧鐵橋（<strong>嚴禁邊走邊拍！</strong>請站在橋頭安全平台定點拍攝）。</p>
-            </div>
-            <div class="p-3 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238]">
-              <div class="font-bold text-gray-900 dark:text-gray-100">4. 石猴車站傾斜月台</div>
-              <p class="text-gray-700 dark:text-gray-300 mt-0.5">921 地震留下的歷史遺跡。</p>
-            </div>
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>📜 眠月線百年歷史故事（30 秒速讀）</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 text-xs text-gray-800 dark:text-gray-200 space-y-1.5 leading-relaxed border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <p><strong>1915 年：</strong>日治時期興建運材「塔山線」，因巨岩似達摩打坐與石猴，琴山河合博士賦詩「眠月」得名。</p>
+            <p><strong>1983 年：</strong>轉型蒸汽觀光小火車，風靡全台。</p>
+            <p><strong>1999 年後：</strong>921 地震與 2009 八八風災重創停駛，正式沉睡於月光森林中。</p>
           </div>
-        </div>
+        </details>
+      </div>
+    </details>
 
-        <div class="rounded-xl bg-[#3A5A40]/8 dark:bg-[#3A5A40]/25 border border-[#3A5A40]/25 p-3 space-y-1.5">
-          <h3 class="text-xs font-extrabold text-[#3A5A40] dark:text-[#A3B18A]">✨ 季節與生態限定特典</h3>
-          <ul class="text-xs text-gray-800 dark:text-gray-200 space-y-1 leading-relaxed">
-            <li>• 12 月午後山嵐起霧時的<strong>「杉林耶穌光（雲霧琉璃光）」</strong>。</li>
-            <li>• 塔山與石猴車站周邊親人的高海拔鳥類：<strong>「白耳畫眉」</strong>與<strong>「金翼白眉」</strong>（嚴禁餵食）。</li>
-          </ul>
-        </div>
-      </article>
-
-      <!-- 卡片 8【新增】：眠月線百年歷史故事（30 秒速讀） -->
-      <article class="bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] p-4 space-y-3.5">
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-xl bg-[#588157]/15 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A] flex items-center justify-center text-lg">📜</span>
-          <div>
-            <h2 class="text-base font-bold text-gray-900 dark:text-gray-100">卡片 8｜眠月線百年歷史故事（30 秒速讀）</h2>
-            <p class="text-xs text-gray-500 dark:text-gray-400">從林業運材鐵道到沉睡月光森林的秘境</p>
-          </div>
-        </div>
-
-        <ol class="relative border-l-2 border-[#A3B18A] ml-2.5 space-y-3.5 text-xs leading-relaxed">
-          <li class="pl-4 relative">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#3A5A40] ring-4 ring-white dark:ring-[#1B2621] absolute -left-[6px] top-1"></span>
-            <div class="font-extrabold text-[#3A5A40] dark:text-[#A3B18A]">1915 年｜日治「塔山線」興建</div>
-            <p class="text-gray-800 dark:text-gray-200 mt-0.5">為運送紅檜扁柏興建「塔山線」，因終點巨岩酷似達摩打坐與石猴，琴山河合博士賦詩「眠月」而得名。</p>
-          </li>
-          <li class="pl-4 relative">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#588157] ring-4 ring-white dark:ring-[#1B2621] absolute -left-[6px] top-1"></span>
-            <div class="font-extrabold text-[#588157] dark:text-[#A3B18A]">1983 年｜蒸汽觀光鐵道全盛期</div>
-            <p class="text-gray-800 dark:text-gray-200 mt-0.5">轉型蒸汽小火車觀光鐵道，風靡全台。</p>
-          </li>
-          <li class="pl-4 relative">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-600 ring-4 ring-white dark:ring-[#1B2621] absolute -left-[6px] top-1"></span>
-            <div class="font-extrabold text-amber-700 dark:text-amber-400">1999 年 921 大地震｜重創沉睡</div>
-            <p class="text-gray-800 dark:text-gray-200 mt-0.5">921 大地震重創停駛，後又歷經 2008 卡玫基與 2009 八八風災，官方評估地質不穩不再復駛，讓鐵道正式沉睡於月光森林中，成為今日經典的秘境健行路線。</p>
-          </li>
-        </ol>
-      </article>
-    </section>
-
-    <!-- ==================== 分頁 5：檢核慶功 ==================== -->
-    <section id="tab-5" class="tab-panel space-y-4">
-
-      <!-- 卡片 9：可勾選檢核表、防踩雷連結＆下山慶功宴 -->
-      <article class="bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] p-4 space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-xl bg-[#3A5A40]/10 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A] flex items-center justify-center text-lg">✅</span>
-            <div>
-              <h2 class="text-base font-bold text-gray-900 dark:text-gray-100">卡片 9｜裝備檢核、參考連結＆下山慶功</h2>
-              <p class="text-xs text-gray-500 dark:text-gray-400">勾選狀態與備註皆自動儲存於手機本機</p>
-            </div>
-          </div>
-          <button type="button" onclick="openResetDialog()" class="text-xs font-bold px-3 py-1.5 rounded-xl border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 hover:opacity-85 active:scale-95 transition shrink-0">
+    <!-- ==================== 主區塊 7：行前、裝備與行車安全檢核表 ==================== -->
+    <details class="lvl1 bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+      <summary class="flex items-center justify-between gap-2 px-4 py-3.5 font-bold text-sm sm:text-base text-gray-900 dark:text-gray-100 hover:bg-[#F4F6F3]/60 dark:hover:bg-white/5 transition">
+        <span class="truncate">✅ 行前、裝備與行車安全檢核表</span>
+        <span class="flex items-center gap-2 shrink-0">
+          <span id="sec-check-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#3A5A40]/10 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A]">0/16</span>
+          <span class="chev text-gray-400 text-lg leading-none">⌄</span>
+        </span>
+      </summary>
+      <div class="px-3 pb-3 pt-1 space-y-2 border-t border-gray-100 dark:border-[#2F4238]">
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="openResetDialog()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40">
             一鍵重置勾選
           </button>
         </div>
+        <div id="checklist-accordions" class="space-y-2"></div>
 
-        <div id="checklist-container" class="space-y-3.5"></div>
-
-        <!-- Custom Notes -->
-        <div class="border-t border-gray-100 dark:border-[#2F4238] pt-3">
-          <label for="custom-notes" class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-1.5">📝 個人/小隊自訂備註（自動離線儲存）</label>
-          <textarea id="custom-notes" rows="3" placeholder="例如：已訂嘉義體育館 19:00 六人桌、帶備用暖暖包 4 個…"
-                    class="w-full rounded-xl border border-[#DAD7CD] dark:border-[#2F4238] bg-[#F4F6F3] dark:bg-[#131C18] px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#3A5A40]"></textarea>
-        </div>
-
-        <!-- Safety Warnings -->
-        <div class="border-t border-gray-100 dark:border-[#2F4238] pt-3 space-y-2">
-          <h3 class="text-xs font-extrabold text-red-700 dark:text-red-300">⚠️ 必看防踩雷提醒</h3>
-          <div class="rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 p-2.5 text-xs text-red-950 dark:text-red-100">
-            <strong>1. 嚴禁走現役鐵軌：</strong>沼平車站起登請走「木棧道接塔山步道」，切勿走營運中鐵軌（罰 1–5 萬元）。
+        <!-- 子項 4：個人／小隊自訂備註 -->
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>📝 個人／小隊自訂備註</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <textarea id="custom-notes" rows="3" placeholder="例如：已訂嘉義體育館 19:00 六人桌、帶備用暖暖包 4 個…"
+                      class="w-full rounded-xl border border-[#DAD7CD] dark:border-[#2F4238] bg-white dark:bg-[#1B2621] px-3 py-2 text-xs sm:text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-[#3A5A40]"></textarea>
           </div>
-          <div class="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-2.5 text-xs text-amber-950 dark:text-amber-100">
-            <strong>2. 高空鐵橋安全：</strong>24 座高空鐵橋無護欄，專心看腳下枕木，嚴禁邊走邊拍照。
-          </div>
-        </div>
+        </details>
+      </div>
+    </details>
 
-        <!-- Reference Links -->
-        <div class="border-t border-gray-100 dark:border-[#2F4238] pt-3 space-y-2">
-          <div class="text-xs font-bold text-gray-700 dark:text-gray-300">實用參考連結按鈕組</div>
-          <div class="grid grid-cols-1 gap-2">
-            <a href="https://hiking.biji.co/index.php?q=review&act=info&review_id=22556" target="_blank" rel="noopener noreferrer"
-               class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#3A5A40]/10 dark:bg-[#3A5A40]/30 hover:opacity-85 border border-[#3A5A40]/30 text-xs font-bold text-[#3A5A40] dark:text-[#A3B18A] transition">
-              <span>📖 眠月線實走遊記與圖文參考</span>
-              <span>↗</span>
+    <!-- ==================== 主區塊 8：實用遊記參考與官方資源連結 ==================== -->
+    <details class="lvl1 bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+      <summary class="flex items-center justify-between gap-2 px-4 py-3.5 font-bold text-sm sm:text-base text-gray-900 dark:text-gray-100 hover:bg-[#F4F6F3]/60 dark:hover:bg-white/5 transition">
+        <span class="truncate">🔗 實用遊記參考與官方資源連結</span>
+        <span class="chev text-gray-400 text-lg leading-none shrink-0">⌄</span>
+      </summary>
+      <div class="px-3 pb-3 pt-2 space-y-2 border-t border-gray-100 dark:border-[#2F4238]">
+        <a href="https://hiking.biji.co/index.php?q=review&act=info&review_id=22556" target="_blank" rel="noopener noreferrer"
+           class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#3A5A40]/10 dark:bg-[#3A5A40]/30 border border-[#3A5A40]/30 text-xs font-bold text-[#3A5A40] dark:text-[#A3B18A]">
+          <span>📖 眠月線實走遊記與圖文參考</span><span>↗</span>
+        </a>
+        <a href="https://hiking.biji.co/index.php?q=trail&act=detail&id=1788" target="_blank" rel="noopener noreferrer"
+           class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] text-xs font-bold text-gray-900 dark:text-gray-100">
+          <span>🗺️ 健行筆記路線與 GPX 下載</span><span class="text-[#3A5A40] dark:text-[#A3B18A]">↗</span>
+        </a>
+        <a href="https://pa.forest.gov.tw/" target="_blank" rel="noopener noreferrer"
+           class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] text-xs font-bold text-gray-900 dark:text-gray-100">
+          <span>🪪 林業署自然保護區申請系統</span><span class="text-[#3A5A40] dark:text-[#A3B18A]">↗</span>
+        </a>
+        <a href="https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001018" target="_blank" rel="noopener noreferrer"
+           class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] text-xs font-bold text-gray-900 dark:text-gray-100">
+          <span>🌦️ 中央氣象署阿里山鄉預報</span><span class="text-[#3A5A40] dark:text-[#A3B18A]">↗</span>
+        </a>
+      </div>
+    </details>
+
+    <!-- ==================== 主區塊 9：下山慶功宴（預計 19:00 抵達嘉義） ==================== -->
+    <details class="lvl1 bg-white dark:bg-[#1B2621] rounded-2xl shadow-sm border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+      <summary class="flex items-center justify-between gap-2 px-4 py-3.5 font-bold text-sm sm:text-base text-gray-900 dark:text-gray-100 hover:bg-[#F4F6F3]/60 dark:hover:bg-white/5 transition">
+        <span class="truncate">🍻 下山慶功宴（預計 19:00 抵達嘉義）</span>
+        <span class="chev text-gray-400 text-lg leading-none shrink-0">⌄</span>
+      </summary>
+      <div class="px-3 pb-3 pt-1 space-y-2 border-t border-gray-100 dark:border-[#2F4238]">
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>🔥 選項 A：體育館海鮮碳烤</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 space-y-2 text-xs border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <p class="text-gray-700 dark:text-gray-300">嘉義市東區垂楊路 157 號（營業至 00:00，適合 6 人大口吃熱炒慶祝）</p>
+            <a href="https://www.google.com/maps/search/?api=1&query=嘉義體育館海鮮碳烤" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center w-full py-2 rounded-xl bg-[#3A5A40] text-white font-bold">
+              Google Maps 導航 ↗
             </a>
-            <a href="https://hiking.biji.co/index.php?q=trail&act=detail&id=1788" target="_blank" rel="noopener noreferrer"
-               class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] hover:opacity-85 border border-[#DAD7CD] dark:border-[#2F4238] text-xs font-bold text-gray-900 dark:text-gray-100 transition">
-              <span>🗺️ 健行筆記路線與 GPX 下載</span>
-              <span class="text-[#3A5A40] dark:text-[#A3B18A]">↗</span>
-            </a>
-            <a href="https://pa.forest.gov.tw/" target="_blank" rel="noopener noreferrer"
-               class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] hover:opacity-85 border border-[#DAD7CD] dark:border-[#2F4238] text-xs font-bold text-gray-900 dark:text-gray-100 transition">
-              <span>🪪 林業署自然保護區申請系統</span>
-              <span class="text-[#3A5A40] dark:text-[#A3B18A]">↗</span>
-            </a>
-            <a href="https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001018" target="_blank" rel="noopener noreferrer"
-               class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] hover:opacity-85 border border-[#DAD7CD] dark:border-[#2F4238] text-xs font-bold text-gray-900 dark:text-gray-100 transition">
-              <span>🌦️ 中央氣象署阿里山鄉預報</span>
-              <span class="text-[#3A5A40] dark:text-[#A3B18A]">↗</span>
-            </a>
           </div>
-        </div>
+        </details>
 
-        <!-- Celebration Dinner Options -->
-        <div class="border-t border-gray-100 dark:border-[#2F4238] pt-3 space-y-3">
-          <div>
-            <h3 class="text-sm font-bold text-gray-900 dark:text-gray-100">🍻 下山慶功宴（預計 19:00 抵達嘉義｜二選一）</h3>
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>🍲 選項 B：霸味羊肉爐-嘉義店</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 space-y-2 text-xs border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
+            <p class="text-gray-700 dark:text-gray-300">嘉義市西區林森西路 316 號（營業至 00:00，炭火薑香湯頭暖胃）</p>
+            <a href="https://www.google.com/maps/search/?api=1&query=霸味羊肉爐嘉義店" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center w-full py-2 rounded-xl bg-[#588157] text-white font-bold">
+              Google Maps 導航 ↗
+            </a>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] p-3 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#3A5A40] text-white">選項 A</span>
-                <span class="text-[11px] text-gray-500 dark:text-gray-400">營業至 00:00</span>
-              </div>
-              <div class="text-sm font-bold text-gray-900 dark:text-gray-100">體育館海鮮碳烤</div>
-              <p class="text-xs text-gray-600 dark:text-gray-400">嘉義市東區垂楊路 157 號（適合 6 人吃熱炒碳烤，建議提前訂位）</p>
-              <a href="https://www.google.com/maps/search/?api=1&query=嘉義體育館海鮮碳烤" target="_blank" rel="noopener noreferrer"
-                 class="inline-flex items-center justify-center gap-1 w-full py-2 rounded-xl bg-[#3A5A40] text-white text-xs font-bold hover:bg-[#2F4834] transition">
-                Google Maps 導航 ↗
-              </a>
-            </div>
-            <div class="rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] p-3 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#588157] text-white">選項 B</span>
-                <span class="text-[11px] text-gray-500 dark:text-gray-400">營業至 00:00</span>
-              </div>
-              <div class="text-sm font-bold text-gray-900 dark:text-gray-100">霸味羊肉爐-嘉義店</div>
-              <p class="text-xs text-gray-600 dark:text-gray-400">嘉義市西區林森西路 316 號（炭火薑香湯頭暖胃、出餐快）</p>
-              <a href="https://www.google.com/maps/search/?api=1&query=霸味羊肉爐嘉義店" target="_blank" rel="noopener noreferrer"
-                 class="inline-flex items-center justify-center gap-1 w-full py-2 rounded-xl bg-[#588157] text-white text-xs font-bold hover:bg-[#3A5A40] transition">
-                Google Maps 導航 ↗
-              </a>
-            </div>
-          </div>
-        </div>
-      </article>
-    </section>
+        </details>
+      </div>
+    </details>
 
   </main>
-
-  <!-- 5-Tab Bottom Navigation Bar -->
-  <nav aria-label="主導覽" class="bottom-nav fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#161F1B]/95 backdrop-blur border-t border-[#DAD7CD] dark:border-[#2F4238] shadow-lg">
-    <div class="max-w-xl mx-auto grid grid-cols-5 h-16">
-      <button type="button" data-tab="tab-1" onclick="switchTab('tab-1')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[#3A5A40] dark:text-[#A3B18A] font-bold">
-        <span class="text-base leading-none">🚗</span>
-        <span class="text-[10px]">交通集合</span>
-      </button>
-      <button type="button" data-tab="tab-2" onclick="switchTab('tab-2')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 dark:text-gray-400 font-medium">
-        <span class="text-base leading-none">⛰️</span>
-        <span class="text-[10px]">路線海拔</span>
-      </button>
-      <button type="button" data-tab="tab-3" onclick="switchTab('tab-3')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 dark:text-gray-400 font-medium">
-        <span class="text-base leading-none">💧</span>
-        <span class="text-[10px]">補給生理</span>
-      </button>
-      <button type="button" data-tab="tab-4" onclick="switchTab('tab-4')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 dark:text-gray-400 font-medium">
-        <span class="text-base leading-none">📸</span>
-        <span class="text-[10px]">景點歷史</span>
-      </button>
-      <button type="button" data-tab="tab-5" onclick="switchTab('tab-5')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 dark:text-gray-400 font-medium">
-        <span class="text-base leading-none">✅</span>
-        <span class="text-[10px]">檢核慶功</span>
-      </button>
-    </div>
-  </nav>
 
   <!-- Native Modal Dialog: QR Code Lightbox -->
   <dialog id="qr-dialog" aria-labelledby="qr-dialog-title">
@@ -818,6 +722,19 @@
           刪除此張
         </button>
       </div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal Dialog: Map / SVG Zoom Lightbox -->
+  <dialog id="zoom-dialog" aria-labelledby="zoom-dialog-title">
+    <div class="bg-white dark:bg-[#1B2621] rounded-2xl overflow-hidden shadow-2xl w-[95vw] max-w-xl flex flex-col">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-gray-100 dark:border-[#2F4238] bg-[#F4F6F3] dark:bg-[#131C18]">
+        <h3 id="zoom-dialog-title" class="text-xs sm:text-sm font-bold text-gray-900 dark:text-gray-100 truncate">路線圖放大檢視</h3>
+        <button type="button" onclick="document.getElementById('zoom-dialog').close()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 shrink-0">
+          關閉 ✕
+        </button>
+      </div>
+      <div id="zoom-dialog-body" class="p-2 bg-white dark:bg-black flex items-center justify-center max-h-[80dvh] overflow-auto"></div>
     </div>
   </dialog>
 
@@ -852,11 +769,27 @@
     window.addEventListener('offline', updateNetBadge);
     updateNetBadge();
 
-    // ==================== 2. Dark Mode & Copy LINE Reminder ====================
+    // ==================== 2. Global Expand/Collapse, Dark Mode, Copy LINE ====================
+    let allExpanded = false;
+    function toggleAllAccordions() {
+      allExpanded = !allExpanded;
+      document.querySelectorAll('details.lvl1, details.lvl2').forEach((d) => {
+        d.open = allExpanded;
+      });
+      document.getElementById('toggle-all-label').textContent = allExpanded ? '📁 全部收合' : '📂 全部展開';
+    }
+
+    function openWeatherSection() {
+      const sec = document.getElementById('sec-weather');
+      sec.open = true;
+      sec.querySelectorAll('details.lvl2').forEach((d) => { d.open = true; });
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     const DARK_MODE_KEY = 'mianyue_dark_mode_v1';
     function syncDarkModeLabel() {
       const isDark = document.documentElement.classList.contains('dark');
-      document.getElementById('dark-mode-label').textContent = isDark ? '☀️ 日間高對比' : '🌙 省電深色模式';
+      document.getElementById('dark-mode-label').textContent = isDark ? '☀️ 日間模式' : '🌙 省電深色';
     }
     function toggleDarkMode() {
       const isDark = document.documentElement.classList.toggle('dark');
@@ -882,10 +815,9 @@
 
       const labelEl = document.getElementById('copy-line-label');
       const done = () => {
-        labelEl.textContent = '✓ 已複製 LINE 提醒';
-        setTimeout(() => { labelEl.textContent = '📋 複製 LINE 群組提醒'; }, 2200);
+        labelEl.textContent = '✓ 已複製';
+        setTimeout(() => { labelEl.textContent = '📋 複製提醒'; }, 2200);
       };
-
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(msg).then(done).catch(() => fallbackCopy(msg, done));
       } else {
@@ -903,30 +835,7 @@
       document.body.removeChild(ta);
     }
 
-    // ==================== 3. 5-Tab Navigation ====================
-    const ACTIVE_TAB_KEY = 'mianyue_active_tab_v2';
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-panel').forEach((el) => {
-        el.classList.toggle('active', el.id === tabId);
-      });
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
-        const isActive = btn.dataset.tab === tabId;
-        btn.classList.toggle('text-[#3A5A40]', isActive);
-        btn.classList.toggle('dark:text-[#A3B18A]', isActive);
-        btn.classList.toggle('font-bold', isActive);
-        btn.classList.toggle('text-gray-500', !isActive);
-        btn.classList.toggle('dark:text-gray-400', !isActive);
-        btn.classList.toggle('font-medium', !isActive);
-      });
-      try { localStorage.setItem(ACTIVE_TAB_KEY, tabId); } catch (_) {}
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    try {
-      const savedTab = localStorage.getItem(ACTIVE_TAB_KEY);
-      if (savedTab && document.getElementById(savedTab)) switchTab(savedTab);
-    } catch (_) {}
-
-    // ==================== 4. Weather + Dynamic SVG Clothing Cards ====================
+    // ==================== 3. Weather + Dynamic SVG Clothing Cards ====================
     const WEATHER_CACHE_KEY = 'mianyue_weather_20261204_v1';
     const BASELINE_WEATHER = {
       tMin: 8, tMax: 16, rainProb: null, windMax: null,
@@ -934,19 +843,21 @@
     };
 
     const CLOTHING_ICONS = {
-      down: `<svg viewBox="0 0 48 48" class="w-9 h-9 mx-auto" fill="none"><path d="M16 10l-8 7 4 6 4-2v17h16V21l4 2 4-6-8-7-5 3h-6l-5-3z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 13v25" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/></svg>`,
-      beanie: `<svg viewBox="0 0 48 48" class="w-9 h-9 mx-auto" fill="none"><path d="M12 28c0-7.7 5.4-14 12-14s12 6.3 12 14v4H12v-4z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="2.2"/><rect x="10" y="30" width="28" height="6" rx="3" stroke="currentColor" stroke-width="2.2"/><circle cx="24" cy="11" r="3" fill="currentColor"/></svg>`,
-      shirt: `<svg viewBox="0 0 48 48" class="w-9 h-9 mx-auto" fill="none"><path d="M15 11l-7 8 5 4 3-3v18h16V20l3 3 5-4-7-8-4 3h-10l-4-3z" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
-      pants: `<svg viewBox="0 0 48 48" class="w-9 h-9 mx-auto" fill="none"><path d="M15 9h18l2 30h-7l-4-17-4 17h-7l2-30z" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
-      boots: `<svg viewBox="0 0 48 48" class="w-9 h-9 mx-auto" fill="none"><path d="M14 12h12v14l9 4v6H12v-6l2-18z" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 36h23" stroke="currentColor" stroke-width="2.8"/></svg>`,
-      rain: `<svg viewBox="0 0 48 48" class="w-9 h-9 mx-auto" fill="none"><path d="M24 9c-8.8 0-16 6.2-16 14h32c0-7.8-7.2-14-16-14z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="2.2"/><path d="M24 23v12a3 3 0 01-6 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`
+      down: `<svg viewBox="0 0 48 48" class="w-8 h-8 mx-auto" fill="none"><path d="M16 10l-8 7 4 6 4-2v17h16V21l4 2 4-6-8-7-5 3h-6l-5-3z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 13v25" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/></svg>`,
+      beanie: `<svg viewBox="0 0 48 48" class="w-8 h-8 mx-auto" fill="none"><path d="M12 28c0-7.7 5.4-14 12-14s12 6.3 12 14v4H12v-4z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="2.2"/><rect x="10" y="30" width="28" height="6" rx="3" stroke="currentColor" stroke-width="2.2"/><circle cx="24" cy="11" r="3" fill="currentColor"/></svg>`,
+      shirt: `<svg viewBox="0 0 48 48" class="w-8 h-8 mx-auto" fill="none"><path d="M15 11l-7 8 5 4 3-3v18h16V20l3 3 5-4-7-8-4 3h-10l-4-3z" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+      pants: `<svg viewBox="0 0 48 48" class="w-8 h-8 mx-auto" fill="none"><path d="M15 9h18l2 30h-7l-4-17-4 17h-7l2-30z" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+      boots: `<svg viewBox="0 0 48 48" class="w-8 h-8 mx-auto" fill="none"><path d="M14 12h12v14l9 4v6H12v-6l2-18z" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 36h23" stroke="currentColor" stroke-width="2.8"/></svg>`,
+      rain: `<svg viewBox="0 0 48 48" class="w-8 h-8 mx-auto" fill="none"><path d="M24 9c-8.8 0-16 6.2-16 14h32c0-7.8-7.2-14-16-14z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="2.2"/><path d="M24 23v12a3 3 0 01-6 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`
     };
 
     function renderWeather(data) {
       const tMin = Math.round(data.tMin);
       const tMax = Math.round(data.tMax);
+      const tempRange = `${tMin}°–${tMax}°C`;
       document.getElementById('w-temp').textContent = `${tMin}°C – ${tMax}°C`;
-      document.getElementById('header-weather-temp').textContent = `${tMin}°–${tMax}°C`;
+      document.getElementById('header-weather-temp').textContent = tempRange;
+      document.getElementById('sec-weather-badge').textContent = tempRange;
 
       if (data.isBaseline) {
         document.getElementById('w-rain').textContent = '午後易霧';
@@ -964,60 +875,44 @@
 
       const coldAlert = tMin <= 12;
       const rainAlert = data.rainProb !== null && data.rainProb >= 30;
-
       const items = [
         {
-          icon: CLOTHING_ICONS.down,
-          label: '🧥 防風保暖羽絨外套',
+          icon: CLOTHING_ICONS.down, label: '🧥 防風保暖羽絨外套',
           badge: coldAlert ? '低溫 ≤12°C 必備' : '山區保暖',
-          cls: coldAlert
-            ? 'bg-red-50 dark:bg-red-950/50 border-red-400 dark:border-red-700 text-red-800 dark:text-red-200'
-            : 'bg-[#F4F6F3] dark:bg-[#131C18] border-[#DAD7CD] dark:border-[#2F4238] text-gray-800 dark:text-gray-200',
+          cls: coldAlert ? 'bg-red-50 dark:bg-red-950/50 border-red-400 text-red-800 dark:text-red-200' : 'bg-white dark:bg-[#1B2621] border-[#DAD7CD] dark:border-[#2F4238] text-gray-800 dark:text-gray-200',
           badgeCls: coldAlert ? 'bg-red-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200'
         },
         {
-          icon: CLOTHING_ICONS.beanie,
-          label: '🧶 毛帽／止滑手套',
+          icon: CLOTHING_ICONS.beanie, label: '🧶 毛帽／止滑手套',
           badge: coldAlert ? '低溫 ≤12°C 必備' : '拉繩保暖',
-          cls: coldAlert
-            ? 'bg-red-50 dark:bg-red-950/50 border-red-400 dark:border-red-700 text-red-800 dark:text-red-200'
-            : 'bg-[#F4F6F3] dark:bg-[#131C18] border-[#DAD7CD] dark:border-[#2F4238] text-gray-800 dark:text-gray-200',
+          cls: coldAlert ? 'bg-red-50 dark:bg-red-950/50 border-red-400 text-red-800 dark:text-red-200' : 'bg-white dark:bg-[#1B2621] border-[#DAD7CD] dark:border-[#2F4238] text-gray-800 dark:text-gray-200',
           badgeCls: coldAlert ? 'bg-red-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200'
         },
         {
-          icon: CLOTHING_ICONS.shirt,
-          label: '👕 排汗長袖打底',
-          badge: '固定必穿',
-          cls: 'bg-[#F4F6F3] dark:bg-[#131C18] border-[#DAD7CD] dark:border-[#2F4238] text-[#3A5A40] dark:text-[#A3B18A]',
+          icon: CLOTHING_ICONS.shirt, label: '👕 排汗長袖打底', badge: '固定必穿',
+          cls: 'bg-white dark:bg-[#1B2621] border-[#DAD7CD] dark:border-[#2F4238] text-[#3A5A40] dark:text-[#A3B18A]',
           badgeCls: 'bg-[#3A5A40]/15 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A]'
         },
         {
-          icon: CLOTHING_ICONS.pants,
-          label: '👖 彈性耐磨長褲',
-          badge: '固定必穿',
-          cls: 'bg-[#F4F6F3] dark:bg-[#131C18] border-[#DAD7CD] dark:border-[#2F4238] text-[#3A5A40] dark:text-[#A3B18A]',
+          icon: CLOTHING_ICONS.pants, label: '👖 彈性耐磨長褲', badge: '固定必穿',
+          cls: 'bg-white dark:bg-[#1B2621] border-[#DAD7CD] dark:border-[#2F4238] text-[#3A5A40] dark:text-[#A3B18A]',
           badgeCls: 'bg-[#3A5A40]/15 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A]'
         },
         {
-          icon: CLOTHING_ICONS.boots,
-          label: '🥾 防滑健行鞋／雨鞋',
-          badge: '固定必穿',
-          cls: 'bg-[#F4F6F3] dark:bg-[#131C18] border-[#DAD7CD] dark:border-[#2F4238] text-[#3A5A40] dark:text-[#A3B18A]',
+          icon: CLOTHING_ICONS.boots, label: '🥾 防滑健行鞋／雨鞋', badge: '固定必穿',
+          cls: 'bg-white dark:bg-[#1B2621] border-[#DAD7CD] dark:border-[#2F4238] text-[#3A5A40] dark:text-[#A3B18A]',
           badgeCls: 'bg-[#3A5A40]/15 dark:bg-[#588157]/30 text-[#3A5A40] dark:text-[#A3B18A]'
         },
         {
-          icon: CLOTHING_ICONS.rain,
-          label: '☔ 兩截式雨衣／防水外層',
+          icon: CLOTHING_ICONS.rain, label: '☔ 兩截式雨衣／防水外層',
           badge: rainAlert ? `降雨 ${data.rainProb}% 必帶` : '防霧備用',
-          cls: rainAlert
-            ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 dark:border-amber-700 text-amber-800 dark:text-amber-200'
-            : 'bg-[#F4F6F3] dark:bg-[#131C18] border-[#DAD7CD] dark:border-[#2F4238] text-gray-700 dark:text-gray-300',
+          cls: rainAlert ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 text-amber-800 dark:text-amber-200' : 'bg-white dark:bg-[#1B2621] border-[#DAD7CD] dark:border-[#2F4238] text-gray-700 dark:text-gray-300',
           badgeCls: rainAlert ? 'bg-amber-500 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200'
         }
       ];
 
       document.getElementById('clothing-svg-grid').innerHTML = items.map((it) => `
-        <div class="rounded-xl border p-2.5 text-center flex flex-col items-center justify-between gap-1.5 ${it.cls}">
+        <div class="rounded-xl border p-2 text-center flex flex-col items-center justify-between gap-1 ${it.cls}">
           <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${it.badgeCls}">${it.badge}</span>
           ${it.icon}
           <div class="text-[11px] font-bold leading-tight">${it.label}</div>
@@ -1068,10 +963,10 @@
     }
     fetchWeather(false);
 
-    // ==================== 5. Checklist & LocalStorage ====================
+    // ==================== 4. Checklist Accordions & LocalStorage ====================
     const CHECKLIST_GROUPS = [
       {
-        title: 'A. 前一天（12/3 週四）必買與必辦清單',
+        title: '🛒 前一天（12/3 週四）必買與必辦清單',
         items: [
           { id: 'a1', text: '線上買好電子門票＋遊園車套票，並截圖存手機相簿與保險箱' },
           { id: 'a2', text: '五金行購買「止滑工作手套」（一號明隧道拉繩必用）' },
@@ -1083,7 +978,7 @@
         ]
       },
       {
-        title: 'B. 登山個人裝備檢查',
+        title: '🎒 登山個人裝備檢查',
         items: [
           { id: 'b1', text: '身分證正本（一葉蘭保留區查驗必備，無證件視同未申請）' },
           { id: 'b2', text: '頭燈、止滑工作手套' },
@@ -1093,7 +988,7 @@
         ]
       },
       {
-        title: 'C. 開車前檢查與山路安全（兩車駕駛確認）',
+        title: '🚙 開車前檢查與台18線山路安全',
         items: [
           { id: 'c1', text: '檢查胎壓、胎紋、五油三水、雨刷水、前後霧燈' },
           { id: 'c2', text: '車上備妥乾淨替換衣物與鞋子（下山換穿）' },
@@ -1124,15 +1019,19 @@
       const pct = total ? Math.round((done / total) * 100) : 0;
       document.getElementById('header-progress-text').textContent = `${pct}% (${done}/${total})`;
       document.getElementById('header-progress-bar').style.width = `${pct}%`;
+      document.getElementById('sec-check-badge').textContent = `${done}/${total}`;
     }
 
     function renderChecklist() {
       const state = loadChecklistState();
-      const container = document.getElementById('checklist-container');
+      const container = document.getElementById('checklist-accordions');
       container.innerHTML = CHECKLIST_GROUPS.map((group) => `
-        <div class="rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] p-3">
-          <h3 class="text-xs font-extrabold text-[#3A5A40] dark:text-[#A3B18A] mb-2">${group.title}</h3>
-          <div class="space-y-2">
+        <details class="lvl2 rounded-xl bg-[#F4F6F3] dark:bg-[#131C18] border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden">
+          <summary class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+            <span>${group.title}</span>
+            <span class="chev text-gray-400 text-base leading-none">⌄</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 space-y-2 border-t border-[#DAD7CD]/60 dark:border-[#2F4238]">
             ${group.items.map((item) => `
               <label class="check-item flex items-start gap-2.5 cursor-pointer select-none py-0.5">
                 <input type="checkbox" data-id="${item.id}" ${state[item.id] ? 'checked' : ''}
@@ -1141,7 +1040,7 @@
               </label>
             `).join('')}
           </div>
-        </div>
+        </details>
       `).join('');
 
       container.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
@@ -1171,7 +1070,7 @@
       try { localStorage.setItem(NOTES_STORAGE_KEY, notesEl.value); } catch (_) {}
     });
 
-    // ==================== 6. Upgraded QR Code & Permit Offline Vault ====================
+    // ==================== 5. QR Code & Permit Offline Vault ====================
     const QR_STORAGE_KEY = 'mianyue_qr_vault_v1';
     let currentPreviewId = null;
 
@@ -1189,7 +1088,6 @@
       }
     }
 
-    // Canvas compression: max width 1000px, JPEG quality 0.75
     function compressImageFile(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1223,12 +1121,11 @@
       const list = loadQrVault();
       const grid = document.getElementById('qr-grid');
       const empty = document.getElementById('qr-empty');
-      const badge = document.getElementById('qr-count-badge');
-      badge.textContent = `${list.length} 張已存`;
+      document.getElementById('qr-count-badge').textContent = `${list.length} 張`;
       empty.style.display = list.length ? 'none' : 'block';
       grid.innerHTML = list.map((item) => `
         <button type="button" onclick="openQrDialog('${item.id}')"
-                class="group relative bg-white dark:bg-[#1B2621] rounded-xl border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden shadow-sm hover:ring-2 hover:ring-[#3A5A40] transition text-left">
+                class="group bg-white dark:bg-[#1B2621] rounded-xl border border-[#DAD7CD] dark:border-[#2F4238] overflow-hidden shadow-sm text-left">
           <img src="${item.dataUrl}" alt="${item.name}" class="w-full h-24 object-cover bg-gray-100" />
           <div class="p-1.5 space-y-0.5">
             <div class="text-[10px] font-bold text-[#3A5A40] dark:text-[#A3B18A] truncate">${item.category || '票券截圖'}</div>
@@ -1275,16 +1172,35 @@
     }
     document.getElementById('qr-delete-btn').addEventListener('click', () => {
       if (!currentPreviewId) return;
-      const next = loadQrVault().filter((x) => x.id !== currentPreviewId);
-      saveQrVault(next);
+      saveQrVault(loadQrVault().filter((x) => x.id !== currentPreviewId));
       renderQrVault();
       closeQrDialog();
     });
-    qrDialog.addEventListener('click', (e) => {
-      if (e.target === qrDialog) closeQrDialog();
-    });
-    document.getElementById('reset-dialog').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) e.currentTarget.close();
+
+    // ==================== 6. Map & SVG Zoom Lightbox ====================
+    const zoomDialog = document.getElementById('zoom-dialog');
+    function openSvgZoom(svgEl, title) {
+      document.getElementById('zoom-dialog-title').textContent = title;
+      const body = document.getElementById('zoom-dialog-body');
+      body.innerHTML = '';
+      const clone = svgEl.cloneNode(true);
+      clone.classList.remove('max-w-md');
+      clone.style.width = '100%';
+      clone.style.height = 'auto';
+      body.appendChild(clone);
+      zoomDialog.showModal();
+    }
+    function openImgZoom(src, title) {
+      document.getElementById('zoom-dialog-title').textContent = title;
+      document.getElementById('zoom-dialog-body').innerHTML =
+        `<img src="${src}" alt="${title}" class="max-w-full max-h-[76dvh] object-contain rounded-lg" />`;
+      zoomDialog.showModal();
+    }
+
+    [qrDialog, zoomDialog, document.getElementById('reset-dialog')].forEach((dlg) => {
+      dlg.addEventListener('click', (e) => {
+        if (e.target === dlg) dlg.close();
+      });
     });
   </script>
 </body>

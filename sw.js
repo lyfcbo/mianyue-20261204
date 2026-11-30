@@ -1,8 +1,10 @@
-const CACHE_NAME = 'mianyue-20261204-v3';
+const CACHE_NAME = 'mianyue-20261204-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './assets/map-1.webp',
+  './assets/map-2.webp'
 ];
 const CDN_ASSETS = [
   'https://cdn.tailwindcss.com'
