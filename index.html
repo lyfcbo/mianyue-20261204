@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#3A5A40" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="12/4 眠月線" />
+  <title>12/4 阿里山眠月線一日單攻｜離線行前手冊</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233A5A40'/%3E%3Cpath d='M12 46L26 22l9 14 7-9 10 19H12z' fill='%23DAD7CD'/%3E%3Ccircle cx='45' cy='18' r='4.5' fill='%23E9C46A'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              forest: {
+                deep: '#2F4834',
+                DEFAULT: '#3A5A40',
+                sage: '#588157',
+                mist: '#A3B18A',
+                stone: '#DAD7CD',
+                bg: '#F4F6F3'
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --forest-deep: #2F4834;
+      --forest: #3A5A40;
+      --sage: #588157;
+      --mist: #A3B18A;
+      --stone: #DAD7CD;
+      --bg: #F4F6F3;
+    }
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: var(--bg);
+      color: #1F2937;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    }
+    .bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.18s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Modern dialog scroll containment per web guidance */
+    dialog:modal {
+      overscroll-behavior: contain;
+      max-width: min(94vw, 32rem);
+      max-height: 90dvh;
+      margin: auto;
+      border: none;
+      padding: 0;
+      background: transparent;
+    }
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(4px);
+    }
+    /* Custom accessible checkbox styling */
+    .check-item input:checked + span {
+      text-decoration: line-through;
+      color: #6B7280;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#A3B18A]/40">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-[#3A5A40] text-white shadow-md">
+    <div class="max-w-xl mx-auto px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">12/4 眠月線一日單攻</h1>
+            <span id="net-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-white shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+              <span>連線中</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-[#DAD7CD] mt-0.5">2026/12/04（五）｜ 單程 9.2K・6 人小隊</p>
+        </div>
+        <!-- Header Weather Pill -->
+        <button type="button" onclick="switchTab('tab-1')" class="shrink-0 text-right bg-white/15 hover:bg-white/20 active:scale-95 transition rounded-xl px-2.5 py-1.5">
+          <div id="header-weather-temp" class="text-xs font-bold leading-tight">8°–16°C</div>
+          <div id="header-weather-sub" class="text-[10px] text-[#DAD7CD] leading-tight">基準值</div>
+        </button>
+      </div>
+
+      <!-- Total Checklist Progress Bar -->
+      <div class="mt-2.5">
+        <div class="flex items-center justify-between text-[11px] font-medium text-[#DAD7CD] mb-1">
+          <span>總裝備檢核進度</span>
+          <span id="header-progress-text" class="font-bold text-white">0% (0/16)</span>
+        </div>
+        <div class="w-full h-2 bg-black/25 rounded-full overflow-hidden">
+          <div id="header-progress-bar" class="h-full bg-[#A3B18A] rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-xl mx-auto px-3.5 pt-4 space-y-4">
+
+    <!-- ==================== TAB 1: 集合交通 ==================== -->
+    <section id="tab-1" class="tab-panel active space-y-4">
+
+      <!-- Card 1: 天氣與穿著建議 -->
+      <article class="bg-white rounded-2xl shadow-sm border border-[#DAD7CD] p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-[#3A5A40]/10 text-[#3A5A40] flex items-center justify-center text-lg">🌤️</span>
+            <div>
+              <h2 class="text-base font-bold text-gray-900">12/4 阿里山天氣與穿著建議</h2>
+              <p id="weather-source-note" class="text-xs text-gray-500">載入預報中…</p>
+            </div>
+          </div>
+          <button type="button" onclick="fetchWeather(true)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#F4F6F3] text-[#3A5A40] hover:bg-[#DAD7CD]/50 active:scale-95 transition">
+            更新預報
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+          <div class="bg-[#F4F6F3] rounded-xl p-2.5">
+            <div class="text-[11px] text-gray-500">預估氣溫</div>
+            <div id="w-temp" class="text-base font-extrabold text-[#3A5A40] mt-0.5">8°C – 16°C</div>
+          </div>
+          <div class="bg-[#F4F6F3] rounded-xl p-2.5">
+            <div class="text-[11px] text-gray-500">降雨機率</div>
+            <div id="w-rain" class="text-base font-extrabold text-[#588157] mt-0.5">20%</div>
+          </div>
+          <div class="bg-[#F4F6F3] rounded-xl p-2.5">
+            <div class="text-[11px] text-gray-500">最大風速</div>
+            <div id="w-wind" class="text-base font-extrabold text-gray-800 mt-0.5">12 km/h</div>
+          </div>
+          <div class="bg-[#F4F6F3] rounded-xl p-2.5">
+            <div class="text-[11px] text-gray-500">日出 / 日落</div>
+            <div id="w-sun" class="text-xs font-bold text-gray-800 mt-1">06:28 / 17:12</div>
+          </div>
+        </div>
+
+        <!-- Dynamic Onion Layering Tags -->
+        <div class="border-t border-gray-100 pt-3">
+          <div class="text-xs font-bold text-gray-700 mb-2">洋蔥式穿著公式 &amp; 動態建議標籤</div>
+          <div id="weather-tags" class="flex flex-wrap gap-1.5 mb-2.5"></div>
+          <p class="text-xs leading-relaxed text-gray-700 bg-[#F4F6F3] rounded-xl p-2.5 border border-[#DAD7CD]/60">
+            <span class="font-bold text-[#3A5A40]">標準公式：</span>排汗底層 ＋ 中層刷毛/輕羽絨 ＋ 外層防風防水外套 ＋ 長褲 ＋ 防滑健行鞋/雨鞋
+          </p>
+        </div>
+      </article>
+
+      <!-- Card 2: 兩車分流集合與預估時間軸 -->
+      <article class="bg-white rounded-2xl shadow-sm border border-[#DAD7CD] p-4 space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-[#588157]/15 text-[#3A5A40] flex items-center justify-center text-lg">🚗</span>
+          <div>
+            <h2 class="text-base font-bold text-gray-900">兩車分流集合與一日時間軸</h2>
+            <p class="text-xs text-gray-500">08:30 阿里山遊樂區入口會合</p>
+          </div>
+        </div>
+
+        <!-- Two Cars -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="rounded-xl bg-[#F4F6F3] border border-[#DAD7CD] p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-[#3A5A40]">台南車</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#3A5A40] text-white">05:50 出發</span>
+            </div>
+            <p class="text-xs font-semibold text-gray-800 mt-1.5">成員：00、++、%%</p>
+            <p class="text-xs text-gray-600 mt-1">國3 接台18線，車程約 2.5～3 小時</p>
+          </div>
+
+          <div class="rounded-xl bg-[#F4F6F3] border border-[#DAD7CD] p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-[#588157]">嘉義車</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#588157] text-white">06:30 出發</span>
+            </div>
+            <p class="text-xs font-semibold text-gray-800 mt-1.5">成員：書書、xx、99</p>
+            <p class="text-xs text-gray-600 mt-1">嘉義市區走台18線，車程約 1.5～2 小時</p>
+          </div>
+        </div>
+
+        <!-- Common Meeting Point -->
+        <div class="rounded-xl bg-[#3A5A40]/8 border border-[#3A5A40]/25 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <div class="text-xs font-bold text-[#3A5A40]">📍 共同集合點｜08:30 準時會合</div>
+            <div class="text-sm font-bold text-gray-900 mt-0.5">阿里山國家森林遊樂區入口（遊客中心旁停車場）</div>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=阿里山國家森林遊樂區遊客中心" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3A5A40] text-white text-xs font-bold shadow-sm hover:bg-[#2F4834] active:scale-95 transition shrink-0">
+            <span>Google Maps 導航</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <!-- Timeline -->
+        <div>
+          <h3 class="text-sm font-bold text-gray-900 mb-3">一日行程預估時間軸</h3>
+          <ol class="relative border-l-2 border-[#A3B18A] ml-2.5 space-y-3.5">
+            <li class="pl-4 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#3A5A40] ring-4 ring-white absolute -left-[6px] top-1.5"></span>
+              <div class="text-xs font-extrabold text-[#3A5A40]">08:30</div>
+              <div class="text-sm font-semibold text-gray-900">集合、7-11 阿里山神木門市買當日午餐（飯糰/麵包）、核銷門票</div>
+            </li>
+            <li class="pl-4 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#588157] ring-4 ring-white absolute -left-[6px] top-1.5"></span>
+              <div class="text-xs font-extrabold text-[#588157]">08:45</div>
+              <div class="text-sm font-semibold text-gray-900">搭電動遊園車抵達「沼平車站」起登（先上廁所）</div>
+            </li>
+            <li class="pl-4 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-600 ring-4 ring-white absolute -left-[6px] top-1.5"></span>
+              <div class="text-xs font-extrabold text-amber-700">10:00</div>
+              <div class="text-sm font-semibold text-gray-900">通過「一號明隧道大崩壁」<span class="text-xs font-bold text-amber-700">（務必戴工作手套拉繩）</span></div>
+            </li>
+            <li class="pl-4 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#3A5A40] ring-4 ring-white absolute -left-[6px] top-1.5"></span>
+              <div class="text-xs font-extrabold text-[#3A5A40]">12:00</div>
+              <div class="text-sm font-semibold text-gray-900">抵達終點「石猴車站」午餐休息（單程 9.2K，去程約 3.5–4 小時）</div>
+            </li>
+            <li class="pl-4 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#588157] ring-4 ring-white absolute -left-[6px] top-1.5"></span>
+              <div class="text-xs font-extrabold text-[#588157]">13:00</div>
+              <div class="text-sm font-semibold text-gray-900">原路折返</div>
+            </li>
+            <li class="pl-4 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#3A5A40] ring-4 ring-white absolute -left-[6px] top-1.5"></span>
+              <div class="text-xs font-extrabold text-[#3A5A40]">16:30</div>
+              <div class="text-sm font-semibold text-gray-900">返抵沼平車站搭遊園車回遊客中心（抵達沼平恢復訊號時群組報平安）</div>
+            </li>
+            <li class="pl-4 relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-600 ring-4 ring-white absolute -left-[6px] top-1.5"></span>
+              <div class="text-xs font-extrabold text-gray-700">17:00</div>
+              <div class="text-sm font-semibold text-gray-900">驅車下山前往嘉義市區慶功</div>
+            </li>
+          </ol>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== TAB 2: 時刻與票券 ==================== -->
+    <section id="tab-2" class="tab-panel space-y-4">
+
+      <!-- Card 3: 園區接駁時刻表與電子購票 -->
+      <article class="bg-white rounded-2xl shadow-sm border border-[#DAD7CD] p-4 space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-[#3A5A40]/10 text-[#3A5A40] flex items-center justify-center text-lg">🚂</span>
+          <div>
+            <h2 class="text-base font-bold text-gray-900">園區接駁時刻表與電子購票</h2>
+            <p class="text-xs text-gray-500">已離線寫死時刻表，無網路也能直接查閱</p>
+          </div>
+        </div>
+
+        <!-- Electric Shuttle -->
+        <div class="rounded-xl bg-[#3A5A40]/8 border border-[#3A5A40]/25 p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-[#3A5A40]">【最推薦】阿里山電動遊園車（沼平線）</h3>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#3A5A40] text-white">機動發車</span>
+          </div>
+          <ul class="mt-2 space-y-1 text-xs text-gray-800">
+            <li>• <span class="font-semibold">營運時間：</span>08:00 – 17:00（客滿或機動發車，車程約 6 分鐘，完美銜接 08:45 起登）</li>
+            <li>• <span class="font-semibold">票價：</span>全票單程 $70 / <span class="font-bold text-[#3A5A40]">來回 $120</span></li>
+          </ul>
+        </div>
+
+        <!-- Forest Railway Timetable -->
+        <div class="rounded-xl bg-[#F4F6F3] border border-[#DAD7CD] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-gray-900">阿里山林業鐵路（沼平線小火車）</h3>
+            <span class="text-xs font-semibold text-gray-600">車程約 6 分｜全票 $100</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-white rounded-lg p-2.5 border border-gray-200">
+              <div class="text-xs font-bold text-[#3A5A40]">去程（阿里山站 → 沼平站）</div>
+              <div class="mt-1.5 flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-[#3A5A40]/10 text-[#3A5A40] text-xs font-bold">首班 09:00</span>
+                <span class="px-2 py-0.5 rounded bg-[#3A5A40]/10 text-[#3A5A40] text-xs font-bold">第二班 09:30</span>
+              </div>
+            </div>
+            <div class="bg-white rounded-lg p-2.5 border border-gray-200">
+              <div class="text-xs font-bold text-[#588157]">回程（沼平站 → 阿里山站）</div>
+              <div class="mt-1.5 flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-800 text-xs font-bold">13:26</span>
+                <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-800 text-xs font-bold">13:56</span>
+                <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-800 text-xs font-bold">14:26</span>
+                <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-800 text-xs font-bold">15:06</span>
+                <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-800 text-xs font-bold">15:36</span>
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">末班 16:00</span>
+              </div>
+            </div>
+          </div>
+          <a href="https://afrch.forest.gov.tw/0000300" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1 text-xs font-semibold text-[#3A5A40] underline underline-offset-2">
+            林鐵沼平線官方時刻表 ↗
+          </a>
+        </div>
+
+        <!-- E-Ticket Discount & Links -->
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 space-y-2.5">
+          <h3 class="text-sm font-bold text-amber-900">🎫 電子門票優惠與購票連結</h3>
+          <p class="text-xs leading-relaxed text-amber-950">
+            本國籍憑證購買電子全票 <span class="font-extrabold">$200</span>（現場 $300），<span class="font-extrabold underline">且憑電子門票 QR Code 享「小型車免費停車（省 $100）」</span>！
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+            <a href="https://forestpass.welcometw.com/tour/ajkE" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-[#3A5A40] text-white text-xs font-bold hover:bg-[#2F4834] active:scale-95 transition text-center">
+              門票＋遊園車套票 ↗
+            </a>
+            <a href="https://forestpass.welcometw.com/tour/r2aQ?lang=zh_TW" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-white border border-[#3A5A40] text-[#3A5A40] text-xs font-bold hover:bg-[#F4F6F3] active:scale-95 transition text-center">
+              單買門票贈免費停車 ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Local QR Code Offline Vault -->
+        <div class="rounded-xl bg-[#F4F6F3] border-2 border-dashed border-[#A3B18A] p-3.5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-gray-900">🔐 本機票券 QR Code 離線保險箱</h3>
+              <p class="text-xs text-gray-600 mt-0.5">在山下先把「門票 QR Code」與「入園許可證截圖」存入瀏覽器，山上斷網時點開放大即可掃描。</p>
+            </div>
+          </div>
+
+          <label class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#588157] text-white text-xs font-bold cursor-pointer hover:bg-[#3A5A40] active:scale-98 transition shadow-sm">
+            <span>＋ 上傳票券 / 許可證截圖（支援多張）</span>
+            <input id="qr-upload" type="file" accept="image/*" multiple class="sr-only" />
+          </label>
+
+          <div id="qr-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          <p id="qr-empty" class="text-xs text-center text-gray-500 py-2">尚未存入任何截圖，建議出發前先上傳備份。</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== TAB 3: 檢核與安全 ==================== -->
+    <section id="tab-3" class="tab-panel space-y-4">
+
+      <!-- Card 4: 可勾選檢核表 -->
+      <article class="bg-white rounded-2xl shadow-sm border border-[#DAD7CD] p-4 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-[#3A5A40]/10 text-[#3A5A40] flex items-center justify-center text-lg">✅</span>
+            <div>
+              <h2 class="text-base font-bold text-gray-900">行前與裝備檢核表</h2>
+              <p class="text-xs text-gray-500">勾選狀態與備註皆自動儲存於手機本機</p>
+            </div>
+          </div>
+          <button type="button" onclick="openResetDialog()" class="text-xs font-bold px-3 py-1.5 rounded-xl border border-red-200 text-red-700 bg-red-50 hover:bg-red-100 active:scale-95 transition shrink-0">
+            一鍵重置勾選
+          </button>
+        </div>
+
+        <div id="checklist-container" class="space-y-4"></div>
+
+        <!-- Custom Notes -->
+        <div class="border-t border-gray-100 pt-3">
+          <label for="custom-notes" class="block text-xs font-bold text-gray-800 mb-1.5">📝 個人/小隊自訂備註（自動離線儲存）</label>
+          <textarea id="custom-notes" rows="3" placeholder="例如：已訂嘉義體育館 19:00 六人桌、帶備用暖暖包 4 個…"
+                    class="w-full rounded-xl border border-[#DAD7CD] bg-[#F4F6F3] px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#3A5A40]"></textarea>
+        </div>
+      </article>
+
+      <!-- Card 5: 防踩雷須知與離線資源連結 -->
+      <article class="bg-white rounded-2xl shadow-sm border border-[#DAD7CD] p-4 space-y-3.5">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-red-100 text-red-700 flex items-center justify-center text-lg">⚠️</span>
+          <div>
+            <h2 class="text-base font-bold text-gray-900">必看防踩雷須知與資源連結</h2>
+            <p class="text-xs text-gray-500">入山安全規定與離線地圖下載</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="rounded-xl bg-red-50 border border-red-200 p-3">
+            <div class="text-xs font-extrabold text-red-800">1. 嚴禁走現役鐵軌</div>
+            <p class="text-xs text-red-950 mt-0.5 leading-relaxed">沼平車站起登請走「木棧道接塔山步道」，切勿直接沿著營運中的小火車鐵軌走（違者依鐵路法罰 1–5 萬元）。</p>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">
+            <div class="text-xs font-extrabold text-amber-800">2. 高空鐵橋安全</div>
+            <p class="text-xs text-amber-950 mt-0.5 leading-relaxed">沿途 24 座高空鐵橋無護欄，行走時專心看腳下枕木，嚴禁邊走邊拍照。</p>
+          </div>
+          <div class="rounded-xl bg-[#F4F6F3] border border-[#DAD7CD] p-3">
+            <div class="text-xs font-extrabold text-[#3A5A40]">3. 廁所提醒</div>
+            <p class="text-xs text-gray-800 mt-0.5 leading-relaxed">進入眠月線後無正式公廁，務必在「沼平車站」上完廁所再出發。</p>
+          </div>
+        </div>
+
+        <div class="pt-1 space-y-2">
+          <div class="text-xs font-bold text-gray-700">實用外部連結（建議於山下有網路時開啟）</div>
+          <div class="grid grid-cols-1 gap-2">
+            <a href="https://hiking.biji.co/index.php?q=trail&act=detail&id=1788" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F4F6F3] hover:bg-[#DAD7CD]/50 border border-[#DAD7CD] text-xs font-bold text-gray-900 transition">
+              <span>🗺️ 健行筆記路線與 GPX 下載</span>
+              <span class="text-[#3A5A40]">↗</span>
+            </a>
+            <a href="https://pa.forest.gov.tw/" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F4F6F3] hover:bg-[#DAD7CD]/50 border border-[#DAD7CD] text-xs font-bold text-gray-900 transition">
+              <span>🪪 林業署自然保護區申請系統</span>
+              <span class="text-[#3A5A40]">↗</span>
+            </a>
+            <a href="https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001018" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F4F6F3] hover:bg-[#DAD7CD]/50 border border-[#DAD7CD] text-xs font-bold text-gray-900 transition">
+              <span>🌦️ 中央氣象署阿里山鄉預報</span>
+              <span class="text-[#3A5A40]">↗</span>
+            </a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== TAB 4: 下山慶功 ==================== -->
+    <section id="tab-4" class="tab-panel space-y-4">
+
+      <!-- Card 6: 下山慶功宴 -->
+      <article class="bg-white rounded-2xl shadow-sm border border-[#DAD7CD] p-4 space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-[#3A5A40]/10 text-[#3A5A40] flex items-center justify-center text-lg">🍻</span>
+          <div>
+            <h2 class="text-base font-bold text-gray-900">下山慶功宴（預計 19:00 抵達嘉義）</h2>
+            <p class="text-xs text-gray-500">嘉義市區二選一｜6 人慶功聚餐</p>
+          </div>
+        </div>
+
+        <!-- Option A -->
+        <div class="rounded-2xl bg-[#F4F6F3] border border-[#DAD7CD] p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#3A5A40] text-white">選項 A</span>
+            <span class="text-xs font-semibold text-gray-600">營業至 00:00</span>
+          </div>
+          <h3 class="text-base font-bold text-gray-900">體育館海鮮碳烤</h3>
+          <p class="text-xs text-gray-700 leading-relaxed">
+            📍 <span class="font-semibold">地址：</span>嘉義市東區垂楊路 157 號<br />
+            適合 6 人大口吃熱炒碳烤慶祝，建議提前訂位。
+          </p>
+          <a href="https://www.google.com/maps/search/?api=1&query=嘉義體育館海鮮碳烤" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl bg-[#3A5A40] text-white text-xs font-bold hover:bg-[#2F4834] active:scale-95 transition">
+            <span>Google Maps 一鍵導航</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <!-- Option B -->
+        <div class="rounded-2xl bg-[#F4F6F3] border border-[#DAD7CD] p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#588157] text-white">選項 B</span>
+            <span class="text-xs font-semibold text-gray-600">營業至 00:00</span>
+          </div>
+          <h3 class="text-base font-bold text-gray-900">霸味羊肉爐-嘉義店</h3>
+          <p class="text-xs text-gray-700 leading-relaxed">
+            📍 <span class="font-semibold">地址：</span>嘉義市西區林森西路 316 號<br />
+            炭火薑香湯頭暖胃、出餐快，爬完山喝熱湯超舒服。
+          </p>
+          <a href="https://www.google.com/maps/search/?api=1&query=霸味羊肉爐嘉義店" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl bg-[#588157] text-white text-xs font-bold hover:bg-[#3A5A40] active:scale-95 transition">
+            <span>Google Maps 一鍵導航</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- Bottom Tab Bar -->
+  <nav aria-label="主導覽" class="bottom-nav fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#DAD7CD] shadow-lg">
+    <div class="max-w-xl mx-auto grid grid-cols-4 h-16">
+      <button type="button" data-tab="tab-1" onclick="switchTab('tab-1')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[#3A5A40] font-bold">
+        <span class="text-lg leading-none">🚗</span>
+        <span class="text-[11px]">1. 集合交通</span>
+      </button>
+      <button type="button" data-tab="tab-2" onclick="switchTab('tab-2')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 font-medium">
+        <span class="text-lg leading-none">🎫</span>
+        <span class="text-[11px]">2. 時刻票券</span>
+      </button>
+      <button type="button" data-tab="tab-3" onclick="switchTab('tab-3')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 font-medium">
+        <span class="text-lg leading-none">✅</span>
+        <span class="text-[11px]">3. 檢核安全</span>
+      </button>
+      <button type="button" data-tab="tab-4" onclick="switchTab('tab-4')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 font-medium">
+        <span class="text-lg leading-none">🍻</span>
+        <span class="text-[11px]">4. 下山慶功</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Native Modal Dialog: QR Code Lightbox -->
+  <dialog id="qr-dialog" aria-labelledby="qr-dialog-title">
+    <div class="bg-white rounded-2xl overflow-hidden shadow-2xl w-[92vw] max-w-md flex flex-col">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-[#F4F6F3]">
+        <h3 id="qr-dialog-title" class="text-sm font-bold text-gray-900 truncate">票券截圖檢視</h3>
+        <button type="button" onclick="closeQrDialog()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-gray-200 text-gray-800 hover:bg-gray-300">
+          關閉 ✕
+        </button>
+      </div>
+      <div class="p-3 bg-white flex items-center justify-center max-h-[68dvh] overflow-auto">
+        <img id="qr-dialog-img" src="" alt="票券或入園許可證放大圖" class="max-w-full max-h-[62dvh] object-contain rounded-lg" />
+      </div>
+      <div class="px-4 py-2.5 bg-[#F4F6F3] border-t border-gray-100 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-gray-600">💡 建議將手機螢幕調至最亮方便掃碼</span>
+        <button type="button" id="qr-delete-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100">
+          刪除此張
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal Dialog: Reset Confirmation -->
+  <dialog id="reset-dialog" aria-labelledby="reset-dialog-title">
+    <div class="bg-white rounded-2xl p-5 shadow-2xl w-[88vw] max-w-sm space-y-3">
+      <h3 id="reset-dialog-title" class="text-base font-bold text-gray-900">重置所有檢核勾選？</h3>
+      <p class="text-xs text-gray-600 leading-relaxed">這會清除所有裝備與行前清單的勾選狀態（已上傳的 QR Code 截圖與自訂備註會保留）。</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('reset-dialog').close()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-100 text-gray-700">取消</button>
+        <button type="button" onclick="confirmResetChecklist()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 text-white">確定重置</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // ==================== 1. Service Worker & Network Status ====================
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    function updateNetBadge() {
+      const badge = document.getElementById('net-badge');
+      if (!badge) return;
+      if (navigator.onLine) {
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span><span>連線中</span>';
+      } else {
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span><span>離線模式</span>';
+      }
+    }
+    window.addEventListener('online', () => { updateNetBadge(); fetchWeather(false); });
+    window.addEventListener('offline', updateNetBadge);
+    updateNetBadge();
+
+    // ==================== 2. Tab Navigation ====================
+    const ACTIVE_TAB_KEY = 'mianyue_active_tab_v1';
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach((el) => {
+        el.classList.toggle('active', el.id === tabId);
+      });
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.classList.toggle('text-[#3A5A40]', isActive);
+        btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('text-gray-500', !isActive);
+        btn.classList.toggle('font-medium', !isActive);
+      });
+      try { localStorage.setItem(ACTIVE_TAB_KEY, tabId); } catch (_) {}
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    try {
+      const savedTab = localStorage.getItem(ACTIVE_TAB_KEY);
+      if (savedTab && document.getElementById(savedTab)) switchTab(savedTab);
+    } catch (_) {}
+
+    // ==================== 3. Dynamic Weather + Offline Fallback ====================
+    const WEATHER_CACHE_KEY = 'mianyue_weather_20261204_v1';
+    const BASELINE_WEATHER = {
+      tMin: 8,
+      tMax: 16,
+      rainProb: null,
+      windMax: null,
+      sunrise: '06:28',
+      sunset: '17:12',
+      isBaseline: true,
+      updatedAt: null
+    };
+
+    function renderWeather(data) {
+      const tMin = Math.round(data.tMin);
+      const tMax = Math.round(data.tMax);
+      document.getElementById('w-temp').textContent = `${tMin}°C – ${tMax}°C`;
+      document.getElementById('header-weather-temp').textContent = `${tMin}°–${tMax}°C`;
+
+      if (data.isBaseline) {
+        document.getElementById('w-rain').textContent = '午後易霧';
+        document.getElementById('w-wind').textContent = '山區微風';
+        document.getElementById('w-sun').textContent = `${data.sunrise} / ${data.sunset}`;
+        document.getElementById('header-weather-sub').textContent = '12月基準';
+        document.getElementById('weather-source-note').textContent = '12月初阿里山氣候基準值（8°C–16°C，午後易起濃霧）';
+      } else {
+        document.getElementById('w-rain').textContent = data.rainProb !== null ? `${data.rainProb}%` : '—';
+        document.getElementById('w-wind').textContent = data.windMax !== null ? `${Math.round(data.windMax)} km/h` : '—';
+        document.getElementById('w-sun').textContent = `${data.sunrise} / ${data.sunset}`;
+        document.getElementById('header-weather-sub').textContent = navigator.onLine ? '12/4 預報' : '快取預報';
+        document.getElementById('weather-source-note').textContent =
+          `Open-Meteo 12/4 預報（更新：${data.updatedAt || '已快取'}）`;
+      }
+
+      // Generate onion-layering tags
+      const tags = [];
+      if (tMin < 12) {
+        tags.push({ text: `低溫 ${tMin}°C：防風羽絨＋毛帽必備`, cls: 'bg-sky-50 text-sky-900 border-sky-200' });
+      } else {
+        tags.push({ text: '山區涼爽：輕羽絨/刷毛中層', cls: 'bg-emerald-50 text-emerald-900 border-emerald-200' });
+      }
+      if (data.rainProb !== null && data.rainProb >= 30) {
+        tags.push({ text: `降雨 ${data.rainProb}%：必帶兩截式雨衣`, cls: 'bg-amber-50 text-amber-900 border-amber-200' });
+      } else {
+        tags.push({ text: '午後易起濃霧：外層防風防水外套', cls: 'bg-[#F4F6F3] text-gray-800 border-[#DAD7CD]' });
+      }
+      if (data.windMax !== null && data.windMax >= 20) {
+        tags.push({ text: `風速 ${Math.round(data.windMax)}km/h：防風外層`, cls: 'bg-amber-50 text-amber-900 border-amber-200' });
+      }
+      tags.push({ text: '隧道潮濕：止滑鞋/雨鞋＋頭燈', cls: 'bg-[#F4F6F3] text-gray-800 border-[#DAD7CD]' });
+
+      const tagsEl = document.getElementById('weather-tags');
+      tagsEl.innerHTML = tags.map((t) =>
+        `<span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full border ${t.cls}">${t.text}</span>`
+      ).join('');
+    }
+
+    async function fetchWeather(forceManual) {
+      let cached = null;
+      try {
+        const raw = localStorage.getItem(WEATHER_CACHE_KEY);
+        if (raw) cached = JSON.parse(raw);
+      } catch (_) {}
+
+      // Show cached or baseline immediately so UI never blocks
+      renderWeather(cached || BASELINE_WEATHER);
+
+      if (!navigator.onLine) return;
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=23.510&longitude=120.805&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&timezone=Asia%2FTaipei&start_date=2026-12-04&end_date=2026-12-04';
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP');
+        const json = await res.json();
+        const d = json && json.daily;
+        if (!d || !d.time || !d.time.length) throw new Error('EMPTY');
+
+        const fmtTime = (iso) => (iso && iso.includes('T') ? iso.split('T')[1].slice(0, 5) : '—');
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const fresh = {
+          tMin: d.temperature_2m_min[0] ?? 8,
+          tMax: d.temperature_2m_max[0] ?? 16,
+          rainProb: d.precipitation_probability_max ? d.precipitation_probability_max[0] : null,
+          windMax: d.wind_speed_10m_max ? d.wind_speed_10m_max[0] : null,
+          sunrise: fmtTime(d.sunrise && d.sunrise[0]),
+          sunset: fmtTime(d.sunset && d.sunset[0]),
+          isBaseline: false,
+          updatedAt: `${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`
+        };
+        try { localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(fresh)); } catch (_) {}
+        renderWeather(fresh);
+      } catch (_) {
+        clearTimeout(timer);
+        // Silent fallback: keep cached or baseline without any API error message
+        if (forceManual && cached) renderWeather(cached);
+      }
+    }
+    fetchWeather(false);
+
+    // ==================== 4. Checklist & LocalStorage ====================
+    const CHECKLIST_GROUPS = [
+      {
+        title: 'A. 前一天（12/3 週四）必買與必辦清單',
+        items: [
+          { id: 'a1', text: '線上買好電子門票＋遊園車套票，並截圖存手機相簿' },
+          { id: 'a2', text: '五金行購買「止滑工作手套」（一號明隧道拉繩必用）' },
+          { id: 'a3', text: '準備「頭燈」並確認電池電量（多座長隧道完全無光，勿只靠手機）' },
+          { id: 'a4', text: '全聯/超商買好行動糧（鹽糖、堅果、能量果凍）與 1,500–2,000ml 飲水' },
+          { id: 'a5', text: '藥局買好暈車藥（出發前 30 分鐘服用）' },
+          { id: 'a6', text: 'Wi-Fi 環境下載好離線地圖 App（健行筆記 / Hikingbook）＋「眠月線 GPX 軌跡檔」' },
+          { id: 'a7', text: '下載「入園許可證 PDF」存手機，並將「身分證正本」放入隨身包' }
+        ]
+      },
+      {
+        title: 'B. 登山個人裝備檢查',
+        items: [
+          { id: 'b1', text: '身分證正本（一葉蘭保留區查驗必備，無證件視同未申請）' },
+          { id: 'b2', text: '頭燈、止滑工作手套' },
+          { id: 'b3', text: '飲水 1,500–2,000ml ＋ 當日簡單午餐（7-11 採買）' },
+          { id: 'b4', text: '洋蔥式保暖衣物、防滑鞋/雨鞋、個人藥品' },
+          { id: 'b5', text: '行動電源＋充電線（低溫掉電快）、密封垃圾袋（無痕山林，連果皮都要帶下山）' }
+        ]
+      },
+      {
+        title: 'C. 開車前檢查與山路安全（兩車駕駛確認）',
+        items: [
+          { id: 'c1', text: '檢查胎壓、胎紋、五油三水、雨刷水、前後霧燈' },
+          { id: 'c2', text: '車上備妥乾淨替換衣物與鞋子（下山換穿）' },
+          { id: 'c3', text: '台18線起霧開「近光燈＋前後霧燈」（嚴禁開遠光燈）' },
+          { id: 'c4', text: '下山連續長下坡善用「低速檔（L檔/S檔/手自排降檔）」，避免煞車過熱' }
+        ]
+      }
+    ];
+
+    const CHECKLIST_STORAGE_KEY = 'mianyue_checklist_v1';
+    const NOTES_STORAGE_KEY = 'mianyue_notes_v1';
+
+    function loadChecklistState() {
+      try {
+        return JSON.parse(localStorage.getItem(CHECKLIST_STORAGE_KEY) || '{}');
+      } catch (_) {
+        return {};
+      }
+    }
+    function saveChecklistState(state) {
+      try { localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function updateProgress() {
+      const total = CHECKLIST_GROUPS.reduce((acc, g) => acc + g.items.length, 0);
+      const state = loadChecklistState();
+      const done = CHECKLIST_GROUPS.reduce(
+        (acc, g) => acc + g.items.filter((it) => Boolean(state[it.id])).length,
+        0
+      );
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('header-progress-text').textContent = `${pct}% (${done}/${total})`;
+      document.getElementById('header-progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderChecklist() {
+      const state = loadChecklistState();
+      const container = document.getElementById('checklist-container');
+      container.innerHTML = CHECKLIST_GROUPS.map((group) => `
+        <div class="rounded-xl bg-[#F4F6F3] border border-[#DAD7CD] p-3">
+          <h3 class="text-xs font-extrabold text-[#3A5A40] mb-2">${group.title}</h3>
+          <div class="space-y-2">
+            ${group.items.map((item) => `
+              <label class="check-item flex items-start gap-2.5 cursor-pointer select-none py-0.5">
+                <input type="checkbox" data-id="${item.id}" ${state[item.id] ? 'checked' : ''}
+                       class="mt-0.5 w-4 h-4 rounded border-gray-300 text-[#3A5A40] focus:ring-[#3A5A40] accent-[#3A5A40] shrink-0" />
+                <span class="text-xs sm:text-sm text-gray-800 leading-snug">${item.text}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const s = loadChecklistState();
+          s[cb.dataset.id] = cb.checked;
+          saveChecklistState(s);
+          updateProgress();
+        });
+      });
+      updateProgress();
+    }
+    renderChecklist();
+
+    function openResetDialog() {
+      document.getElementById('reset-dialog').showModal();
+    }
+    function confirmResetChecklist() {
+      saveChecklistState({});
+      renderChecklist();
+      document.getElementById('reset-dialog').close();
+    }
+
+    // Custom Notes
+    const notesEl = document.getElementById('custom-notes');
+    try { notesEl.value = localStorage.getItem(NOTES_STORAGE_KEY) || ''; } catch (_) {}
+    notesEl.addEventListener('input', () => {
+      try { localStorage.setItem(NOTES_STORAGE_KEY, notesEl.value); } catch (_) {}
+    });
+
+    // ==================== 5. Local QR Code Offline Vault ====================
+    const QR_STORAGE_KEY = 'mianyue_qr_vault_v1';
+    let currentPreviewId = null;
+
+    function loadQrVault() {
+      try {
+        return JSON.parse(localStorage.getItem(QR_STORAGE_KEY) || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+    function saveQrVault(list) {
+      try {
+        localStorage.setItem(QR_STORAGE_KEY, JSON.stringify(list));
+        return true;
+      } catch (_) {
+        alert('本機儲存空間已滿，請先刪除舊截圖再上傳。');
+        return false;
+      }
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const maxDim = 1280;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const ratio = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', 0.86));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderQrVault() {
+      const list = loadQrVault();
+      const grid = document.getElementById('qr-grid');
+      const empty = document.getElementById('qr-empty');
+      empty.style.display = list.length ? 'none' : 'block';
+      grid.innerHTML = list.map((item) => `
+        <button type="button" onclick="openQrDialog('${item.id}')"
+                class="group relative bg-white rounded-xl border border-[#DAD7CD] overflow-hidden shadow-sm hover:ring-2 hover:ring-[#3A5A40] transition text-left">
+          <img src="${item.dataUrl}" alt="${item.name}" class="w-full h-28 object-cover bg-gray-100" />
+          <div class="px-2 py-1.5 text-[11px] font-semibold text-gray-800 truncate">${item.name}</div>
+        </button>
+      `).join('');
+    }
+    renderQrVault();
+
+    document.getElementById('qr-upload').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const list = loadQrVault();
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageFile(file);
+          list.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            name: file.name.replace(/\.[^.]+$/, '') || '票券截圖',
+            dataUrl
+          });
+        } catch (_) {}
+      }
+      if (saveQrVault(list)) renderQrVault();
+      e.target.value = '';
+    });
+
+    const qrDialog = document.getElementById('qr-dialog');
+    function openQrDialog(id) {
+      const item = loadQrVault().find((x) => x.id === id);
+      if (!item) return;
+      currentPreviewId = id;
+      document.getElementById('qr-dialog-title').textContent = item.name;
+      document.getElementById('qr-dialog-img').src = item.dataUrl;
+      qrDialog.showModal();
+    }
+    function closeQrDialog() {
+      qrDialog.close();
+      currentPreviewId = null;
+    }
+    document.getElementById('qr-delete-btn').addEventListener('click', () => {
+      if (!currentPreviewId) return;
+      const next = loadQrVault().filter((x) => x.id !== currentPreviewId);
+      saveQrVault(next);
+      renderQrVault();
+      closeQrDialog();
+    });
+    // Light-dismiss when clicking backdrop outside modal content
+    qrDialog.addEventListener('click', (e) => {
+      if (e.target === qrDialog) closeQrDialog();
+    });
+    document.getElementById('reset-dialog').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.close();
+    });
+  </script>
+</body>
+</html>

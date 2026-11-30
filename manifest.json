@@ -1,0 +1,19 @@
+{
+  "name": "2026/12/04 阿里山眠月線一日單攻",
+  "short_name": "12/4 眠月線",
+  "description": "2026/12/04（五）阿里山眠月線一日單攻離線優先行前手冊、時刻表、裝備檢核與 QR Code 保險箱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F6F3",
+  "theme_color": "#3A5A40",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%233A5A40'/%3E%3Cpath d='M96 368L208 176l74 116 54-76 80 152H96z' fill='%23DAD7CD'/%3E%3Ccircle cx='356' cy='148' r='36' fill='%23E9C46A'/%3E%3C/svg%3E",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
