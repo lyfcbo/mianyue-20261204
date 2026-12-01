@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mianyue-20261204-v4';
+const CACHE_NAME = 'mianyue-20261204-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
